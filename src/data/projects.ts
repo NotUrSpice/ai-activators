@@ -1,0 +1,86 @@
+import type { Project } from "@/types";
+
+export const INITIAL_PROJECTS: Project[] = [
+  {
+    id: "proj-haemosync",
+    title: "HaemoSync AI",
+    tagline: "Autonomous Blood Logistics & Triage Pipeline",
+    description:
+      "OR-grounded logistics proof of concept across a simulated five-hospital network combining a greedy transshipment allocation model with automated LLM triage alerts.",
+    category: "Healthcare & Logistics AI",
+    techStack: ["Python", "Gemini API", "n8n", "Operations Research", "FastAPI"],
+    githubUrl: "https://github.com/NeuraCET",
+    demoUrl: "https://neruacet.github.io",
+    teamMembers: ["Akshay V Sarma", "S Kailas", "Madhav B"],
+    status: "deployed",
+    phaseTag: "Capstone Reference",
+    featured: true,
+  },
+  {
+    id: "proj-drishti-rag",
+    title: "CET Campus & Drishti RAG Assistant",
+    tagline: "Document-Grounded Academic & Event Knowledge Bot",
+    description:
+      "Knowledge-grounded RAG assistant indexing institutional handbooks, academic regulations, and Drishti event schedules with chunk metadata and source citations.",
+    category: "Knowledge-Grounded RAG",
+    techStack: ["Hugging Face", "Sentence Transformers", "FAISS", "LangChain", "FastAPI"],
+    githubUrl: "https://github.com/NeuraCET",
+    teamMembers: ["Kailas Chandran MS", "Sanjay H", "Vishnusree N"],
+    status: "deployed",
+    phaseTag: "Phase IV · Week 8",
+    featured: true,
+  },
+  {
+    id: "proj-jit-procure",
+    title: "JIT Procurement Agent",
+    tagline: "Stateful Multi-Criteria Vendor Selection Workflow",
+    description:
+      "Stateful agentic pipeline monitoring just-in-time inventory buffers, drafting RFQs, parsing structured vendor quotes, and routing human approval checkpoints.",
+    category: "Agentic Automation",
+    techStack: ["LangGraph", "Pydantic", "LLM Tool Calling", "SQLite", "Docker"],
+    githubUrl: "https://github.com/NeuraCET",
+    teamMembers: ["Akshay V Sarma", "Nakul G", "Joseph Jayan"],
+    status: "in_progress",
+    phaseTag: "Phase V · Week 10",
+  },
+  {
+    id: "proj-leafscan",
+    title: "LeafScan Vision Triage",
+    tagline: "Plant Disease & Species Analysis Prototype",
+    description:
+      "Computer vision transfer-learning prototype adapting a pretrained vision backbone for rapid leaf classification and diagnostic feature surfacing.",
+    category: "Predictive ML & Vision",
+    techStack: ["PyTorch", "Transfer Learning", "FastAPI", "React"],
+    githubUrl: "https://github.com/NeuraCET",
+    demoUrl: "https://s-kailas.github.io/leaf-d/",
+    teamMembers: ["S Kailas", "Arun Krishna U"],
+    status: "deployed",
+    phaseTag: "Phase II · Week 4",
+  },
+  {
+    id: "proj-eval-bench",
+    title: "RAGGuard Eval Suite",
+    tagline: "Automated Hallucination & Trajectory Benchmark",
+    description:
+      "Evaluation pipeline integrating RAGAS retrieval metrics, regression datasets, and latency/cost telemetry for student capstone applications.",
+    category: "Evaluation & Reliability",
+    techStack: ["RAGAS", "LangSmith", "Pytest", "Arize Phoenix", "Python"],
+    githubUrl: "https://github.com/NeuraCET",
+    teamMembers: ["Nandhu Ramesh", "Amit A Chengode", "Anjana George"],
+    status: "prototype",
+    phaseTag: "Phase VI · Week 12",
+  },
+  {
+    id: "proj-placement-ledger",
+    title: "CGPU Placement Insights Engine",
+    tagline: "Decade-Scale Placement Trend & Prep Copilot",
+    description:
+      "Data-driven placement analytics dashboard and structured query backend built in collaboration with CGPU Student Wing for CET students.",
+    category: "Educational & Analytics AI",
+    techStack: ["Pandas", "Scikit-learn", "FastAPI", "PostgreSQL", "Docker"],
+    githubUrl: "https://github.com/NeuraCET",
+    teamMembers: ["Aavani S", "Adithyan", "Sreesanth T"],
+    status: "in_progress",
+    phaseTag: "Phase VII · Week 14",
+  },
+];
