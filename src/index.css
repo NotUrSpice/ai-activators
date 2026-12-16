@@ -1,0 +1,167 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Identity Colors */
+  --color-signal-orange: #ff5722;
+  --color-signal-orange-hover: #e64a19;
+  --color-electric-blue: #2457ff;
+  --color-electric-blue-hover: #1b44d6;
+  --color-paper-cream: #f3eedf;
+  --color-ink-black: #11110f;
+
+  /* Secondary Organic Colors */
+  --color-archive-beige: #e6dcc5;
+  --color-sage: #d8e0d2;
+  --color-blueprint-mist: #b8c9d9;
+  --color-lavender-dust: #d9c6e5;
+  --color-clay: #f0b7a4;
+  --color-muted-ochre: #e6c96c;
+  --color-technical-green: #a9c6b0;
+  --color-concrete: #d7d4cc;
+
+  /* Dark Surfaces */
+  --color-carbon: #090a09;
+  --color-graphite: #202321;
+  --color-forest-ink: #343b36;
+  --color-blueprint-navy: #303d5b;
+
+  /* Semantic Roles */
+  --background: var(--color-paper-cream);
+  --surface: #faf7ee;
+  --surface-elevated: #fffdf7;
+  --surface-muted: var(--color-archive-beige);
+  --border: var(--color-ink-black);
+  --border-subtle: rgba(17, 17, 15, 0.22);
+  --ink: var(--color-ink-black);
+  --ink-soft: #2e302c;
+  --muted: #585850;
+  --primary: var(--color-signal-orange);
+  --primary-hover: var(--color-signal-orange-hover);
+  --primary-foreground: var(--color-ink-black);
+  --secondary: var(--color-electric-blue);
+  --secondary-hover: var(--color-electric-blue-hover);
+  --secondary-foreground: #faf7ee;
+  --accent: var(--color-muted-ochre);
+  --success: var(--color-technical-green);
+  --warning: var(--color-muted-ochre);
+  --destructive: #c93b2b;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--background);
+    color: var(--ink);
+  }
+
+  body {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background-color: var(--background);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "Space Grotesk", system-ui, sans-serif;
+  }
+}
+
+/* Architectural grid & dot textures tuned to Paper Cream, Archive Beige, and Carbon */
+.bg-grid-cream {
+  background-color: var(--color-paper-cream);
+  background-image:
+    linear-gradient(rgba(17, 17, 15, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(17, 17, 15, 0.055) 1px, transparent 1px);
+  background-size: 42px 42px;
+}
+
+.bg-dots-cream {
+  background-color: var(--color-paper-cream);
+  background-image: radial-gradient(rgba(17, 17, 15, 0.28) 0.75px, transparent 0.75px);
+  background-size: 18px 18px;
+}
+
+.bg-dots-beige {
+  background-color: var(--color-archive-beige);
+  background-image: radial-gradient(rgba(17, 17, 15, 0.22) 0.75px, transparent 0.75px);
+  background-size: 18px 18px;
+}
+
+.bg-grid-dark {
+  background-color: var(--color-carbon);
+  background-image:
+    linear-gradient(rgba(243, 238, 223, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(243, 238, 223, 0.055) 1px, transparent 1px);
+  background-size: 52px 52px;
+}
+
+.bg-grid-technical {
+  background-color: var(--color-carbon);
+  background-image:
+    linear-gradient(rgba(184, 201, 217, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(184, 201, 217, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.bg-diagonal-hatch {
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(17, 17, 15, 0.05) 0 10px,
+    transparent 10px 22px
+  );
+}
+
+/* Marquee animation */
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  min-width: max-content;
+  animation: marquee-scroll 26s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Tactile interactions */
+.brutal-interactive {
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.brutal-interactive:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.brutal-interactive:active {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+/* Accessible focus ring using Signal Orange */
+*:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+  .brutal-interactive {
+    transition: none;
+  }
+}
