@@ -28,6 +28,11 @@ create unique index if not exists applications_email_unique_idx
 create index if not exists applications_submitted_at_idx
   on public.applications (submitted_at desc);
 
+-- Explicit Data API privileges (INSERT only; public visitors cannot read rows)
+grant usage on schema public to anon, authenticated;
+grant insert on table public.applications to anon, authenticated;
+revoke select, update, delete on table public.applications from anon, authenticated;
+
 -- Security: Enable Row-Level Security (RLS)
 alter table public.applications enable row level security;
 
