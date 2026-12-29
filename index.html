@@ -1,0 +1,1954 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI Activators — A mentored, build-first Applied AI Engineering programme by NeuraCET × CGPU Student Wing at College of Engineering Trivandrum." />
+  <meta name="theme-color" content="#0b0b09" />
+  <title>AI Activators · Applications | NeuraCET × CGPU Student Wing</title>
+  <link rel="icon" type="image/svg+xml" href="https://neuracet.github.io/assets/branding/neuracet-favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Intentional font pairing: Plus Jakarta Sans (display/UI) + DM Sans (body) + IBM Plex Mono (tabular numbers & metadata) -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       AI Activators — NeuraCET × CGPU Student Wing
+       Design System: Carbon + Warm Cream + Single Signal Orange, Square Finish
+       ========================================================================= */
+    :root {
+      /* Surfaces */
+      --carbon: #0b0b09;
+      --carbon-2: #161613;
+      --cream: #f3efe2;
+      --paper: #fbf9f3;
+      --stone: #e8e2d2;
+
+      /* Text */
+      --ink: #0b0b09;                 /* 17.6:1 on cream */
+      --ink-2: #4a473f;               /* ~8.3:1 on cream */
+      --ink-3: #68645a;               /* ~5.5:1 on cream */
+      --on-dark: #f7f2e8;
+      --on-dark-2: rgba(247, 242, 232, 0.74);
+
+      /* Single Primary Accent */
+      --orange: #ff5a1f;              /* NeuraCET Signal Orange */
+      --orange-hover: #e64b12;
+      --orange-text: #b23c0c;         /* WCAG AA on cream (~5.2:1) */
+      --orange-tint: #fde4d8;
+
+      /* Semantic Feedback Only */
+      --error: #b42318;
+      --error-tint: #fdeceb;
+      --success: #146c43;
+      --success-tint: #e3f4ea;
+
+      /* Hairlines & Structural Borders */
+      --line: rgba(11, 11, 9, 0.14);
+      --line-strong: #0b0b09;
+      --line-dark: rgba(247, 242, 232, 0.18);
+
+      /* Typography */
+      --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+      --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+      /* Motion Physics: fast, tightly damped ease-out (150ms–240ms) */
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --t-fast: 150ms;
+      --t-mid: 220ms;
+
+      /* Layout */
+      --max: 1120px;
+      --pad: clamp(20px, 5vw, 40px);
+      --header-h: 68px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-h) + 20px);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--ink);
+      background: var(--cream);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+    }
+
+    p { margin: 0; text-wrap: pretty; }
+    a { color: inherit; }
+    img, svg { display: block; }
+
+    .mono, .tabular {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Suppress accidental long-press popups on interactive chrome only */
+    button, .btn, .nav a, summary, .dropdown-trigger, .dropdown-option, .mobile-dock a, .check {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    ::selection { background: var(--orange); color: var(--ink); }
+
+    :focus-visible {
+      outline: 2.5px solid var(--orange);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max);
+      margin-inline: auto;
+      padding-inline: var(--pad);
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 16px;
+      top: -60px;
+      z-index: 100;
+      padding: 10px 16px;
+      background: var(--orange);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 2px solid var(--ink);
+    }
+    .skip-link:focus { top: 12px; }
+
+    /* =========================================================================
+       SQUARE ARCHITECTURAL BUTTONS (Zero pill rounding, tactile press detent)
+       ========================================================================= */
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 22px;
+      border: 2px solid var(--line-strong);
+      border-radius: 0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      line-height: 1;
+      text-decoration: none;
+      cursor: pointer;
+      transition:
+        transform var(--t-fast) var(--ease-out),
+        box-shadow var(--t-fast) var(--ease-out),
+        background-color var(--t-fast) var(--ease-out),
+        border-color var(--t-fast) var(--ease-out);
+    }
+
+    .btn-sm { min-height: 40px; padding: 0 16px; font-size: 12px; }
+
+    .btn-primary {
+      background: var(--orange);
+      color: var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .btn-primary:hover {
+      background: var(--orange-hover);
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+    .btn-primary:active {
+      transform: scale(0.97) translate(1px, 1px);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .on-dark .btn-primary {
+      border-color: var(--on-dark);
+      box-shadow: 4px 4px 0 var(--on-dark);
+    }
+    .on-dark .btn-primary:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--on-dark);
+    }
+    .on-dark .btn-primary:active {
+      transform: scale(0.97) translate(1px, 1px);
+      box-shadow: 2px 2px 0 var(--on-dark);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--on-dark);
+      border: 1.5px solid rgba(247, 242, 232, 0.38);
+    }
+    .btn-ghost:hover {
+      border-color: var(--on-dark);
+      background: rgba(247, 242, 232, 0.08);
+    }
+    .btn-ghost:active { transform: scale(0.97); }
+
+    .btn:disabled {
+      opacity: 0.72;
+      cursor: progress;
+      transform: none;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .arrow { transition: transform var(--t-fast) var(--ease-out); }
+    .btn:hover .arrow { transform: translateX(3px); }
+
+    /* Button-to-Progress Morph */
+    .btn-progress-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: 0;
+      background: var(--ink);
+      transition: width 420ms var(--ease-out);
+    }
+    .btn.is-loading .btn-progress-bar { width: 82%; }
+    .btn.is-done {
+      background: var(--success);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .btn.is-done .btn-progress-bar { width: 100%; background: #ffffff; }
+
+    /* =========================================================================
+       METADATA & LABELS (Inline dot-separated, square accents)
+       ========================================================================= */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--orange-text);
+    }
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: var(--orange);
+      display: inline-block;
+    }
+
+    .meta-line {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    /* =========================================================================
+       HEADER (Square nav with gliding bottom indicator — no rounded pills)
+       ========================================================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 11, 9, 0.95);
+      backdrop-filter: saturate(140%) blur(10px);
+      -webkit-backdrop-filter: saturate(140%) blur(10px);
+      border-bottom: 1.5px solid var(--line-dark);
+      color: var(--on-dark);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      height: var(--header-h);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+    .brand svg { width: 38px; height: auto; }
+    .brand-name {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .brand-by {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--on-dark-2);
+      line-height: 1.3;
+    }
+
+    .nav {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .nav a {
+      position: relative;
+      padding: 8px 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--on-dark-2);
+      text-decoration: none;
+      transition: color var(--t-fast) var(--ease-out);
+    }
+    .nav a:hover,
+    .nav a.is-active { color: var(--on-dark); }
+
+    .nav-indicator {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--orange);
+      pointer-events: none;
+      transition: transform var(--t-mid) var(--ease-out), width var(--t-mid) var(--ease-out), opacity var(--t-fast) var(--ease-out);
+      opacity: 0;
+    }
+
+    /* =========================================================================
+       HERO (Carbon canvas, subtle grid, zero card-ception in snapshot table)
+       ========================================================================= */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: var(--carbon);
+      color: var(--on-dark);
+      padding: clamp(64px, 8.5vw, 108px) 0 clamp(72px, 8.5vw, 108px);
+      border-bottom: 2px solid var(--line-strong);
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(247, 242, 232, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(247, 242, 232, 0.05) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
+    }
+
+    .hero-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+      gap: clamp(40px, 6vw, 76px);
+      align-items: center;
+    }
+
+    .hero-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--on-dark);
+      border-left: 3px solid var(--orange);
+      padding-left: 12px;
+    }
+
+    .hero h1 {
+      margin-top: 24px;
+      font-size: clamp(46px, 7.2vw, 88px);
+      line-height: 0.96;
+      letter-spacing: -0.045em;
+      text-transform: uppercase;
+    }
+    .hero h1 .accent { color: var(--orange); display: block; }
+
+    .hero-lead {
+      margin-top: 22px;
+      max-width: 34em;
+      font-size: clamp(17px, 1.5vw, 19px);
+      line-height: 1.6;
+      color: var(--on-dark-2);
+    }
+    .hero-lead strong { color: var(--on-dark); font-weight: 600; }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 34px;
+    }
+
+    /* Square Fact Sheet — No Card-ception (single outer frame + 1px hairlines) */
+    .facts {
+      background: var(--paper);
+      color: var(--ink);
+      border: 2px solid var(--on-dark);
+      box-shadow: 7px 7px 0 var(--orange);
+    }
+    .facts-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1.5px solid var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .facts-status { color: var(--orange-text); }
+
+    .facts dl {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin: 0;
+    }
+    .fact {
+      padding: 20px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .fact:nth-child(2n) { border-right: none; }
+    .fact:nth-last-child(-n+2) { border-bottom: none; }
+    .fact-highlight { background: var(--orange-tint); }
+
+    .fact dt {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+    .fact dd {
+      margin: 6px 0 0;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+    .fact dd small {
+      display: block;
+      margin-top: 4px;
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: 0;
+      color: var(--ink-2);
+    }
+
+    /* =========================================================================
+       CONTENT SECTIONS (Breathing on canvas with 1px hairlines — no card-ception)
+       ========================================================================= */
+    .section { padding: clamp(72px, 8.5vw, 108px) 0; }
+    .section + .section { border-top: 1px solid var(--line); }
+
+    .section-head { max-width: 640px; margin-bottom: clamp(36px, 5vw, 52px); }
+    .section-head h2 {
+      margin-top: 12px;
+      font-size: clamp(30px, 3.8vw, 42px);
+    }
+    .section-head p {
+      margin-top: 12px;
+      font-size: 17.5px;
+      color: var(--ink-2);
+    }
+
+    /* Value strip — clean hairline columns directly on canvas */
+    .values {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1.5px solid var(--ink);
+      border-bottom: 1px solid var(--line);
+    }
+    .value {
+      padding: 28px 28px 28px 0;
+      border-right: 1px solid var(--line);
+    }
+    .value:not(:first-child) { padding-left: 28px; }
+    .value:last-child { border-right: none; padding-right: 0; }
+
+    .value-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--orange-text);
+    }
+    .value h3 { margin-top: 14px; font-size: 20px; }
+    .value p { margin-top: 10px; font-size: 15.5px; color: var(--ink-2); }
+
+    /* Curriculum list */
+    .phases {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 48px;
+    }
+    .phase {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 14px;
+      padding: 22px 0;
+      border-top: 1px solid var(--line);
+    }
+    .phase-index {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--orange-text);
+      padding-top: 4px;
+    }
+    .phase-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 16px;
+    }
+    .phase h3 { font-size: 18.5px; }
+    .phase-weeks {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+    .phase p { margin-top: 6px; font-size: 15.5px; color: var(--ink-2); }
+
+    .capstone {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 24px;
+      align-items: center;
+      padding: clamp(24px, 4vw, 34px);
+      background: var(--carbon);
+      color: var(--on-dark);
+      border: 2px solid var(--ink);
+    }
+    .capstone .eyebrow { color: var(--orange); }
+    .capstone h3 { margin-top: 10px; font-size: clamp(22px, 2.5vw, 27px); }
+    .capstone p { margin-top: 10px; color: var(--on-dark-2); max-width: 46em; }
+    .capstone-weeks {
+      font-family: var(--font-display);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(36px, 4.5vw, 52px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--orange);
+      text-align: right;
+    }
+    .capstone-weeks span {
+      display: block;
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--on-dark-2);
+    }
+
+    /* Selection Timeline — Square blocks, crisp hierarchy */
+    .timeline {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .step {
+      padding: 24px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+    }
+    .step-current {
+      border: 2px solid var(--ink);
+      box-shadow: 5px 5px 0 var(--orange);
+    }
+    .step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border: 1.5px solid var(--ink);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .step-current .step-num {
+      background: var(--orange);
+      border-color: var(--ink);
+    }
+    .step-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--orange-text);
+    }
+    .step-date {
+      margin-top: 18px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-3);
+    }
+    .step-current .step-date { color: var(--orange-text); }
+    .step h3 { margin-top: 4px; font-size: 19px; }
+    .step p { margin-top: 8px; font-size: 15px; color: var(--ink-2); }
+
+    /* FAQ — Origin-aware smooth accordion, square trigger icon */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: clamp(32px, 6vw, 76px);
+      align-items: start;
+    }
+    .faq-grid .section-head { margin-bottom: 0; position: sticky; top: calc(var(--header-h) + 32px); }
+
+    .faq-list { border-top: 1.5px solid var(--ink); }
+    .faq-item { border-bottom: 1px solid var(--line); }
+    .faq-trigger {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      padding: 20px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 18.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.35;
+      transition: color var(--t-fast) var(--ease-out);
+    }
+    .faq-trigger:hover { color: var(--orange-text); }
+    .faq-trigger:active { transform: scale(0.99); }
+
+    .faq-icon {
+      flex-shrink: 0;
+      position: relative;
+      width: 28px;
+      height: 28px;
+      border: 1.5px solid var(--ink);
+      background: var(--paper);
+      transition: background-color var(--t-fast) var(--ease-out), transform var(--t-mid) var(--ease-out);
+    }
+    .faq-icon::before, .faq-icon::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 12px;
+      height: 2px;
+      background: var(--ink);
+      transform: translate(-50%, -50%);
+    }
+    .faq-icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+    .faq-item.is-open .faq-icon {
+      background: var(--orange);
+      transform: rotate(45deg);
+    }
+
+    .faq-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows var(--t-mid) var(--ease-out), opacity var(--t-mid) var(--ease-out);
+    }
+    .faq-item.is-open .faq-panel {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .faq-panel-inner { overflow: hidden; }
+    .faq-answer {
+      padding: 0 44px 22px 0;
+      font-size: 16px;
+      color: var(--ink-2);
+    }
+
+    /* =========================================================================
+       APPLICATION SECTION (Square inputs, custom dropdowns, SVG checkmark draw)
+       ========================================================================= */
+    .apply-section { background: var(--carbon); color: var(--on-dark); }
+    .apply-section + .site-footer { border-top: 1px solid var(--line-dark); }
+
+    .apply-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: clamp(32px, 6vw, 76px);
+      align-items: start;
+    }
+    .apply-intro .eyebrow { color: var(--orange); }
+    .apply-intro h2 { margin-top: 12px; font-size: clamp(32px, 4.2vw, 46px); }
+    .apply-intro p { margin-top: 14px; font-size: 17.5px; color: var(--on-dark-2); }
+
+    .apply-meta-list {
+      list-style: none;
+      margin: 28px 0 0;
+      padding: 20px 0 0;
+      border-top: 1px solid var(--line-dark);
+      display: grid;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--on-dark-2);
+    }
+    .apply-meta-list li {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .apply-meta-list li::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      background: var(--orange);
+      flex-shrink: 0;
+    }
+
+    .form-card {
+      background: var(--cream);
+      color: var(--ink);
+      padding: clamp(24px, 4vw, 38px);
+      border: 2px solid var(--on-dark);
+      box-shadow: 7px 7px 0 var(--orange);
+    }
+
+    .form-group + .form-group {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+    }
+    .form-group-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 16px;
+    }
+    .field-full { grid-column: 1 / -1; }
+
+    .field label,
+    .field .field-label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .optional { font-weight: 400; color: var(--ink-3); }
+    .hint { display: block; margin-top: 6px; font-size: 13px; color: var(--ink-3); }
+
+    .field input[type="text"],
+    .field input[type="email"],
+    .field input[type="tel"],
+    .field input[type="url"],
+    .field textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 13px;
+      border: 1.5px solid rgba(11, 11, 9, 0.3);
+      border-radius: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px; /* prevents iOS zoom */
+      line-height: 1.4;
+      transition: border-color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
+    }
+    .field textarea { min-height: 112px; resize: vertical; }
+    .field input::placeholder, .field textarea::placeholder { color: #8f8a7e; }
+    .field input:hover, .field textarea:hover { border-color: rgba(11, 11, 9, 0.6); }
+    .field input:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--ink);
+      box-shadow: 3px 3px 0 var(--orange);
+    }
+    .field [aria-invalid="true"] { border-color: var(--error); }
+
+    .field-error {
+      display: none;
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--error);
+    }
+    .field-error.visible { display: block; }
+
+    /* Custom Origin-Aware Square Dropdown (replaces bulky OS <select> popup) */
+    .dropdown { position: relative; }
+    .dropdown-trigger {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 38px 10px 13px;
+      border: 1.5px solid rgba(11, 11, 9, 0.3);
+      border-radius: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      text-align: left;
+      cursor: pointer;
+      position: relative;
+      transition: border-color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
+    }
+    .dropdown-trigger.is-placeholder { color: #8f8a7e; }
+    .dropdown-trigger:hover { border-color: rgba(11, 11, 9, 0.6); }
+    .dropdown-trigger[aria-expanded="true"] {
+      border-color: var(--ink);
+      box-shadow: 3px 3px 0 var(--orange);
+    }
+    .dropdown-trigger[aria-invalid="true"] { border-color: var(--error); }
+    .dropdown-caret {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      transition: transform var(--t-fast) var(--ease-out);
+      pointer-events: none;
+    }
+    .dropdown-trigger[aria-expanded="true"] .dropdown-caret {
+      transform: translateY(-50%) rotate(180deg);
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      z-index: 40;
+      max-height: 240px;
+      overflow-y: auto;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      transform-origin: top left;
+      opacity: 0;
+      transform: scaleY(0.92) translateY(-4px);
+      pointer-events: none;
+      transition: opacity var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+    }
+    .dropdown.is-open .dropdown-menu {
+      opacity: 1;
+      transform: scaleY(1) translateY(0);
+      pointer-events: auto;
+    }
+    .dropdown-option {
+      width: 100%;
+      padding: 10px 13px;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 15px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background-color 110ms ease;
+    }
+    .dropdown-option:last-child { border-bottom: 0; }
+    .dropdown-option:hover,
+    .dropdown-option:focus { background: var(--stone); outline: none; }
+    .dropdown-option.is-selected {
+      background: var(--orange-tint);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Animated Square Checkbox (Checkmark Draw) */
+    .check {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 24px;
+      padding: 14px 16px;
+      background: var(--paper);
+      border: 1.5px solid var(--line);
+      font-size: 15px;
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color var(--t-fast) var(--ease-out);
+    }
+    .check:hover { border-color: rgba(11, 11, 9, 0.5); }
+    .check input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+    .check-box {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      border: 2px solid var(--ink);
+      background: var(--cream);
+      display: grid;
+      place-items: center;
+      transition: background-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+    }
+    .check input:focus-visible + .check-box {
+      outline: 2.5px solid var(--orange);
+      outline-offset: 2px;
+    }
+    .check input:checked + .check-box {
+      background: var(--orange);
+    }
+    .check-box svg path {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+      transition: stroke-dashoffset 220ms var(--ease-out);
+    }
+    .check input:checked + .check-box svg path {
+      stroke-dashoffset: 0;
+    }
+
+    .error-summary {
+      display: none;
+      margin-bottom: 20px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--error);
+      background: var(--error-tint);
+      color: var(--error);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .error-summary.visible { display: block; }
+
+    .form-submit {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 24px;
+    }
+    .form-note { font-size: 13.5px; color: var(--ink-3); }
+
+    .success { display: none; }
+    .success.visible { display: block; }
+    .success-icon {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border: 2px solid var(--ink);
+      background: var(--success-tint);
+      color: var(--success);
+    }
+    .success h3 { margin-top: 18px; font-size: 26px; }
+    .success p { margin-top: 10px; color: var(--ink-2); }
+    .success-next {
+      margin-top: 20px;
+      padding: 16px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      font-size: 15px;
+    }
+    .success-next strong { display: block; font-family: var(--font-display); font-size: 16px; margin-bottom: 4px; }
+    .success-ref {
+      margin-top: 14px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      color: var(--ink-3);
+    }
+
+    /* =========================================================================
+       FOOTER
+       ========================================================================= */
+    .site-footer {
+      background: var(--carbon);
+      color: var(--on-dark-2);
+      padding: 48px 0 40px;
+      font-size: 15px;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 32px;
+    }
+    .footer-about { max-width: 420px; }
+    .footer-about p { margin-top: 12px; }
+    .footer-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      gap: 10px 36px;
+    }
+    .footer-links a { text-decoration: none; transition: color var(--t-fast) var(--ease-out); }
+    .footer-links a:hover { color: var(--on-dark); text-decoration: underline; text-underline-offset: 4px; }
+    .footer-bottom {
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line-dark);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    /* =========================================================================
+       MOBILE FLOATING DOCK (Square architectural bar, shrink-on-scroll)
+       ========================================================================= */
+    .mobile-dock {
+      display: none;
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      z-index: 60;
+      background: rgba(11, 11, 9, 0.96);
+      border: 2px solid var(--on-dark);
+      box-shadow: 4px 4px 0 var(--orange);
+      transition: transform var(--t-mid) var(--ease-out), padding var(--t-mid) var(--ease-out);
+    }
+    .mobile-dock.is-compact {
+      transform: translateY(4px) scale(0.96);
+    }
+    .mobile-dock-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .mobile-dock a {
+      padding: 12px 6px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--on-dark-2);
+      text-decoration: none;
+      border-right: 1px solid var(--line-dark);
+      transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+    }
+    .mobile-dock a:last-child { border-right: 0; }
+    .mobile-dock a.is-active {
+      background: var(--orange);
+      color: var(--ink);
+    }
+
+    /* =========================================================================
+       COMPACT TOAST STACK (Esc to dismiss)
+       ========================================================================= */
+    .toast-stack {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      padding: 12px 16px;
+      background: var(--carbon);
+      color: var(--on-dark);
+      border: 2px solid var(--on-dark);
+      box-shadow: 4px 4px 0 var(--orange);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.45;
+      transform: translateY(10px);
+      opacity: 0;
+      transition: transform var(--t-mid) var(--ease-out), opacity var(--t-mid) var(--ease-out);
+    }
+    .toast.is-visible { transform: translateY(0); opacity: 1; }
+    .toast.is-error { box-shadow: 4px 4px 0 var(--error); }
+    .toast.is-success { box-shadow: 4px 4px 0 var(--success); }
+
+    /* =========================================================================
+       RESPONSIVE
+       ========================================================================= */
+    @media (max-width: 980px) {
+      .hero-grid, .faq-grid, .apply-grid { grid-template-columns: 1fr; }
+      .faq-grid .section-head { position: static; }
+      .timeline { grid-template-columns: 1fr 1fr; }
+      .facts { max-width: 560px; }
+    }
+
+    @media (max-width: 820px) {
+      .nav { display: none; }
+      .mobile-dock { display: block; }
+      .site-footer { padding-bottom: 92px; }
+      .toast-stack { bottom: 76px; right: 16px; left: 16px; max-width: none; }
+    }
+
+    @media (max-width: 720px) {
+      body { font-size: 16px; }
+      .values, .phases, .timeline, .fields { grid-template-columns: 1fr; }
+      .value {
+        padding: 22px 0;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+      }
+      .value:not(:first-child) { padding-left: 0; }
+      .value:last-child { border-bottom: none; }
+      .phases { gap: 0; }
+      .capstone { grid-template-columns: 1fr; }
+      .capstone-weeks { text-align: left; }
+      .brand-by { display: none; }
+      .faq-answer { padding-right: 0; }
+      .hero-actions .btn { flex: 1 1 auto; }
+    }
+
+    @media (max-width: 420px) {
+      .facts dl { grid-template-columns: 1fr; }
+      .fact { border-right: none; }
+      .fact:nth-last-child(2) { border-bottom: 1px solid var(--line); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ================= HEADER ================= -->
+  <header class="site-header on-dark">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="AI Activators — back to top">
+        <svg viewBox="90 225 130 88" fill="none" aria-hidden="true">
+          <path d="M109.5 233.5V304.5H98.5V233.5H109.5Z" fill="#f7f2e8" stroke="#f7f2e8"/>
+          <path d="M171.563 233.5C175.169 233.5 177.581 237.212 176.116 240.507L147.675 304.5H136.77L167.01 236.459C167.81 234.66 169.594 233.5 171.563 233.5Z" fill="#f7f2e8" stroke="#f7f2e8"/>
+          <path d="M208.23 304.5L177.99 236.459C177.19 234.66 175.406 233.5 173.437 233.5C169.831 233.5 167.419 237.212 168.884 240.507L197.325 304.5H208.23Z" fill="#f7f2e8" stroke="#f7f2e8"/>
+          <path d="M210.5 233.5V302.644L201.5 282.394V233.5H210.5Z" fill="#f7f2e8" stroke="#f7f2e8"/>
+          <path d="M139.443 290.016L109.698 233.5H98.8301L134.468 300.871L139.443 290.016Z" fill="#f7f2e8" stroke="#f7f2e8"/>
+          <circle cx="165.5" cy="277.5" r="2.1" fill="#F7E700" stroke="#f7f2e8" stroke-width="1.2"/>
+          <circle cx="179.5" cy="277.5" r="2.1" fill="#F26622" stroke="#f7f2e8" stroke-width="1.2"/>
+          <circle cx="172.5" cy="300.5" r="2.1" fill="#f7f2e8" stroke="#f7f2e8" stroke-width="1.2"/>
+          <path d="M172.5 298.5V288M172.5 288L179 279M166 279L172.5 288" stroke="#f7f2e8" stroke-width="1.5"/>
+        </svg>
+        <span>
+          <span class="brand-name">AI Activators</span>
+          <span class="brand-by">NeuraCET × CGPU Student Wing</span>
+        </span>
+      </a>
+
+      <nav class="nav" id="desktopNav" aria-label="Page sections">
+        <a href="#programme">Programme</a>
+        <a href="#curriculum">Curriculum</a>
+        <a href="#selection">Selection</a>
+        <a href="#faq">FAQ</a>
+        <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
+      </nav>
+
+      <a class="btn btn-primary btn-sm" href="#apply">Apply now</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ================= HERO ================= -->
+    <section id="top" class="hero on-dark" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-meta">NeuraCET × CGPU Student Wing · CET · Applications Open</div>
+
+          <h1 id="hero-title">Zero to <span class="accent">AI Engineering.</span></h1>
+
+          <p class="hero-lead">
+            A mentored, build-first Applied AI Engineering programme for <strong>CET students</strong>
+            — go beyond using AI tools to designing, evaluating, and deploying real AI systems.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#apply">Apply now <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" href="#curriculum">See curriculum</a>
+          </div>
+        </div>
+
+        <aside class="facts" aria-label="Programme summary">
+          <div class="facts-head">
+            <span>Programme Summary</span>
+            <span class="facts-status">Open Now</span>
+          </div>
+          <dl>
+            <div class="fact">
+              <dt>Duration</dt>
+              <dd>20 weeks<small>16 guided + 4 capstone</small></dd>
+            </div>
+            <div class="fact">
+              <dt>Intake</dt>
+              <dd>35–40 seats<small>Selected via screening</small></dd>
+            </div>
+            <div class="fact">
+              <dt>Eligibility</dt>
+              <dd>Any branch<small>No AI experience needed</small></dd>
+            </div>
+            <div class="fact fact-highlight">
+              <dt>Apply by</dt>
+              <dd>Tue, 5 Jan<small>2027 · ~3 min form</small></dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= PROGRAMME ================= -->
+    <section id="programme" class="section" aria-labelledby="programme-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">The Programme</span>
+          <h2 id="programme-title">Learn AI by building it.</h2>
+          <p>Using an AI tool and engineering one are different skills. AI Activators teaches the second — step by step, with mentors reviewing your work.</p>
+        </div>
+
+        <div class="values">
+          <article class="value">
+            <span class="value-num" aria-hidden="true">01</span>
+            <h3>Understand how it works</h3>
+            <p>Learn what happens inside models, retrieval, and agents before relying on frameworks that hide it.</p>
+          </article>
+          <article class="value">
+            <span class="value-num" aria-hidden="true">02</span>
+            <h3>Build every week</h3>
+            <p>Every phase ends with a working project in your GitHub, reviewed by NeuraCET mentors.</p>
+          </article>
+          <article class="value">
+            <span class="value-num" aria-hidden="true">03</span>
+            <h3>Ship a real system</h3>
+            <p>Design, evaluate, and deploy your own AI application — then present and defend it.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CURRICULUM ================= -->
+    <section id="curriculum" class="section" aria-labelledby="curriculum-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Curriculum</span>
+          <h2 id="curriculum-title">Eight phases, one clear path.</h2>
+        </div>
+
+        <ol class="phases">
+          <li class="phase">
+            <span class="phase-index">01</span>
+            <div>
+              <div class="phase-top"><h3>Engineering foundations</h3><span class="phase-weeks">Weeks 1–2</span></div>
+              <p>Python projects, Git and GitHub, APIs, testing, and working with AI coding assistants.</p>
+            </div>
+          </li>
+          <li class="phase">
+            <span class="phase-index">02</span>
+            <div>
+              <div class="phase-top"><h3>Machine learning</h3><span class="phase-weeks">Weeks 3–4</span></div>
+              <p>Train and evaluate models with scikit-learn, then build neural networks in PyTorch.</p>
+            </div>
+          </li>
+          <li class="phase">
+            <span class="phase-index">03</span>
+            <div>
+              <div class="phase-top"><h3>Large language models</h3><span class="phase-weeks">Weeks 5–6</span></div>
+              <p>How LLMs work, and how to build apps with prompts, structured outputs, and tool calls.</p>
+            </div>
+          </li>
+          <li class="phase">
+            <span class="phase-index">04</span>
+            <div>
+              <div class="phase-top"><h3>Retrieval (RAG)</h3><span class="phase-weeks">Weeks 7–8</span></div>
+              <p>Ground model answers in your own documents using embeddings and vector search.</p>
+            </div>
+          </li>
+          <li class="phase">
+            <span class="phase-index">05</span>
+            <div>
+              <div class="phase-top"><h3>AI agents</h3><span class="phase-weeks">Weeks 9–11</span></div>
+              <p>Multi-step, tool-using agents with LangGraph and the Model Context Protocol (MCP).</p>
+            </div>
+          </li>
+          <li class="phase">
+            <span class="phase-index">06</span>
+            <div>
+              <div class="phase-top"><h3>Evaluation</h3><span class="phase-weeks">Week 12</span></div>
+              <p>Measure, debug, and improve AI systems with test datasets and tracing.</p>
+            </div>
+          </li>
+          <li class="phase">
+            <span class="phase-index">07</span>
+            <div>
+              <div class="phase-top"><h3>Production</h3><span class="phase-weeks">Weeks 13–14</span></div>
+              <p>Turn your work into a real service with FastAPI, Docker, and cloud deployment.</p>
+            </div>
+          </li>
+          <li class="phase">
+            <span class="phase-index">08</span>
+            <div>
+              <div class="phase-top"><h3>System design</h3><span class="phase-weeks">Weeks 15–16</span></div>
+              <p>Plan architecture and trade-offs, and prepare your capstone proposal.</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="capstone">
+          <div>
+            <span class="eyebrow">Independent Capstone</span>
+            <h3>Build your own AI application.</h3>
+            <p>Pick a real problem, then design, build, evaluate, and deploy a solution with mentor guidance. Ends with a final demo and a one-on-one technical review.</p>
+          </div>
+          <div class="capstone-weeks" aria-label="Weeks 17 to 20">17–20<span>Weeks</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SELECTION ================= -->
+    <section id="selection" class="section" aria-labelledby="selection-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Selection</span>
+          <h2 id="selection-title">How to get in.</h2>
+          <p>We select for curiosity and clear thinking, not prior credentials.</p>
+        </div>
+
+        <ol class="timeline">
+          <li class="step step-current">
+            <div class="step-head"><span class="step-num" aria-hidden="true">01</span><span class="step-tag">Open Now</span></div>
+            <div class="step-date">By Tue, 5 Jan 2027</div>
+            <h3>Apply</h3>
+            <p>Submit the short application form below.</p>
+          </li>
+          <li class="step">
+            <div class="step-head"><span class="step-num" aria-hidden="true">02</span></div>
+            <div class="step-date">Sun–Tue, 10–12 Jan</div>
+            <h3>Screening test</h3>
+            <p>30-minute online test of logic, basic programming, and maths reasoning. No AI knowledge tested.</p>
+          </li>
+          <li class="step">
+            <div class="step-head"><span class="step-num" aria-hidden="true">03</span></div>
+            <div class="step-date">Sat, 16 Jan 2027</div>
+            <h3>Results</h3>
+            <p>Selected students are notified by email and WhatsApp.</p>
+          </li>
+          <li class="step">
+            <div class="step-head"><span class="step-num" aria-hidden="true">04</span></div>
+            <div class="step-date">Wed, 20 Jan 2027</div>
+            <h3>Kickoff</h3>
+            <p>Orientation, GitHub onboarding, and Week 1 begins.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section id="faq" class="section" aria-labelledby="faq-title">
+      <div class="container faq-grid">
+        <div class="section-head">
+          <span class="eyebrow">FAQ</span>
+          <h2 id="faq-title">Common questions.</h2>
+          <p>Still unsure? Write to <a href="mailto:neuracet@cet.ac.in" style="text-decoration:underline;text-underline-offset:3px">neuracet@cet.ac.in</a>.</p>
+        </div>
+
+        <div class="faq-list" id="faqList">
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>How much time does it take each week?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel"><div class="faq-panel-inner">
+              <p class="faq-answer">Plan for a few focused hours a week: a concept session, a hands-on lab, and time to finish that week's project. The timetable is published in two-week blocks so it adjusts around CET exams.</p>
+            </div></div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Do I need a powerful laptop?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel"><div class="faq-panel-inner">
+              <p class="faq-answer">No. Any laptop that runs Python and a browser is enough. GPU-heavy work runs on free cloud notebooks like Google Colab.</p>
+            </div></div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Can I use AI coding tools?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel"><div class="faq-panel-inner">
+              <p class="faq-answer">Yes — they're part of how we teach. You're expected to understand, test, and be able to explain any code you submit.</p>
+            </div></div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Who leads the sessions?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel"><div class="faq-panel-inner">
+              <p class="faq-answer">NeuraCET's technical team and mentors lead the sessions and review your work, with faculty and invited industry experts joining for reviews and talks where possible.</p>
+            </div></div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>How do I earn the certificate?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel"><div class="faq-panel-inner">
+              <p class="faq-answer">Complete the core weekly projects, submit and deploy your capstone, and pass a short individual technical review. Attendance alone doesn't qualify, and you never need to buy an external certificate.</p>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= APPLY ================= -->
+    <section id="apply" class="section apply-section on-dark" aria-labelledby="apply-title">
+      <div class="container apply-grid">
+        <div class="apply-intro">
+          <span class="eyebrow">Apply</span>
+          <h2 id="apply-title">Apply to AI Activators.</h2>
+          <p>One short form. Screening test details will be sent to your email and WhatsApp before 10 Jan 2027.</p>
+
+          <ul class="apply-meta-list">
+            <li>OPEN TO ALL CET UNDERGRADUATE BRANCHES</li>
+            <li>NO GITHUB PORTFOLIO REQUIRED</li>
+            <li>FREE TO APPLY</li>
+          </ul>
+        </div>
+
+        <div class="form-card">
+          <form id="applyForm" novalidate>
+            <div class="error-summary" id="errorSummary" role="alert" tabindex="-1"></div>
+
+            <fieldset class="form-group" style="border:0;margin:0;padding:0;">
+              <legend class="form-group-title">01 · About You</legend>
+              <div class="fields">
+                <div class="field field-full">
+                  <label for="fullName">Full name</label>
+                  <input id="fullName" name="fullName" type="text" autocomplete="name" aria-describedby="fullName-error" required />
+                  <span class="field-error" id="fullName-error"></span>
+                </div>
+                <div class="field">
+                  <label for="email">Email</label>
+                  <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@cet.ac.in" aria-describedby="email-error" required />
+                  <span class="field-error" id="email-error"></span>
+                </div>
+                <div class="field">
+                  <label for="phone">WhatsApp number</label>
+                  <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91 98470 00000" aria-describedby="phone-error" required />
+                  <span class="field-error" id="phone-error"></span>
+                </div>
+
+                <!-- Custom Theme-Matched Square Dropdown: Branch -->
+                <div class="field">
+                  <span class="field-label" id="department-label">Branch</span>
+                  <div class="dropdown" data-dropdown="department">
+                    <input type="hidden" name="department" id="department" value="" />
+                    <button
+                      type="button"
+                      class="dropdown-trigger is-placeholder"
+                      aria-haspopup="listbox"
+                      aria-expanded="false"
+                      aria-labelledby="department-label department-val"
+                      aria-describedby="department-error"
+                    >
+                      <span id="department-val">Select branch</span>
+                      <svg class="dropdown-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div class="dropdown-menu" role="listbox" aria-labelledby="department-label">
+                      <button type="button" class="dropdown-option" role="option" data-value="Computer Science & Engineering">Computer Science &amp; Engineering</button>
+                      <button type="button" class="dropdown-option" role="option" data-value="Electronics & Communication Engineering">Electronics &amp; Communication Engineering</button>
+                      <button type="button" class="dropdown-option" role="option" data-value="Electrical & Electronics Engineering">Electrical &amp; Electronics Engineering</button>
+                      <button type="button" class="dropdown-option" role="option" data-value="Mechanical Engineering">Mechanical Engineering</button>
+                      <button type="button" class="dropdown-option" role="option" data-value="Civil Engineering">Civil Engineering</button>
+                      <button type="button" class="dropdown-option" role="option" data-value="Industrial Engineering">Industrial Engineering</button>
+                      <button type="button" class="dropdown-option" role="option" data-value="Applied Electronics & Instrumentation">Applied Electronics &amp; Instrumentation</button>
+                      <button type="button" class="dropdown-option" role="option" data-value="Architecture">Architecture</button>
+                      <button type="button" class="dropdown-option" role="option" data-value="Other">Other</button>
+                    </div>
+                  </div>
+                  <span class="field-error" id="department-error"></span>
+                </div>
+
+                <!-- Custom Theme-Matched Square Dropdown: Semester -->
+                <div class="field">
+                  <span class="field-label" id="semester-label">Current semester</span>
+                  <div class="dropdown" data-dropdown="semester">
+                    <input type="hidden" name="semester" id="semester" value="" />
+                    <button
+                      type="button"
+                      class="dropdown-trigger is-placeholder"
+                      aria-haspopup="listbox"
+                      aria-expanded="false"
+                      aria-labelledby="semester-label semester-val"
+                      aria-describedby="semester-error"
+                    >
+                      <span id="semester-val">Select semester</span>
+                      <svg class="dropdown-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div class="dropdown-menu" role="listbox" aria-labelledby="semester-label">
+                      <button type="button" class="dropdown-option" role="option" data-value="S1">S1</button>
+                      <button type="button" class="dropdown-option" role="option" data-value="S2">S2</button>
+                      <button type="button" class="dropdown-option" role="option" data-value="S3">S3</button>
+                      <button type="button" class="dropdown-option" role="option" data-value="S4">S4</button>
+                      <button type="button" class="dropdown-option" role="option" data-value="S5">S5</button>
+                      <button type="button" class="dropdown-option" role="option" data-value="S6">S6</button>
+                      <button type="button" class="dropdown-option" role="option" data-value="S7">S7</button>
+                      <button type="button" class="dropdown-option" role="option" data-value="S8">S8</button>
+                    </div>
+                  </div>
+                  <span class="field-error" id="semester-error"></span>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-group" style="border:0;margin:0;padding:0;">
+              <legend class="form-group-title">02 · Background</legend>
+              <div class="fields">
+                <div class="field field-full">
+                  <label for="motivation">Why do you want to join?</label>
+                  <textarea id="motivation" name="motivation" aria-describedby="motivation-hint motivation-error" required></textarea>
+                  <span class="hint" id="motivation-hint">Two or three sentences on what you want to build or learn.</span>
+                  <span class="field-error" id="motivation-error"></span>
+                </div>
+                <div class="field field-full">
+                  <label for="experience">Coding experience <span class="optional">(optional)</span></label>
+                  <textarea id="experience" name="experience" placeholder="Courses, projects, or languages you've tried. “Complete beginner” is completely fine." style="min-height:92px"></textarea>
+                </div>
+                <div class="field field-full">
+                  <label for="github">GitHub profile <span class="optional">(optional)</span></label>
+                  <input id="github" name="github" type="url" inputmode="url" placeholder="https://github.com/username" aria-describedby="github-error" />
+                  <span class="field-error" id="github-error"></span>
+                </div>
+              </div>
+
+              <label class="check" for="commit">
+                <input id="commit" name="commit" type="checkbox" aria-describedby="commit-error" required />
+                <span class="check-box" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                    <path d="M3 8.5L6.5 12L13 4.5" stroke="#0b0b09" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" />
+                  </svg>
+                </span>
+                <span>I can commit to weekly sessions and projects for the full 20 weeks.</span>
+              </label>
+              <span class="field-error" id="commit-error" style="margin-top:8px"></span>
+            </fieldset>
+
+            <div class="form-submit">
+              <button class="btn btn-primary" type="submit" id="submitBtn">
+                <span class="btn-label">Submit application</span>
+                <span class="arrow" aria-hidden="true">→</span>
+                <span class="btn-progress-bar" aria-hidden="true"></span>
+              </button>
+              <span class="form-note">Used only for AI Activators selection.</span>
+            </div>
+          </form>
+
+          <div class="success" id="success" role="status" aria-live="polite">
+            <div class="success-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M20 6 9 17l-5-5"/></svg>
+            </div>
+            <h3 id="successTitle" tabindex="-1">Application received.</h3>
+            <p>Thanks, <strong id="successName"></strong>. Your registration for AI Activators has been recorded.</p>
+            <div class="success-next">
+              <strong>What happens next</strong>
+              Screening test details will reach <span id="successEmail"></span> before the test window on 10–12 Jan 2027.
+            </div>
+            <div class="success-ref" id="successRef"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-about">
+          <span class="brand-name" style="color:var(--on-dark)">AI Activators</span>
+          <p>Run by NeuraCET, the Applied AI club of College of Engineering Trivandrum, together with CGPU Student Wing.</p>
+        </div>
+        <ul class="footer-links" aria-label="NeuraCET links">
+          <li><a href="https://neuracet.github.io/" target="_blank" rel="noopener">NeuraCET website</a></li>
+          <li><a href="https://github.com/NeuraCET" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/neuracet/" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a href="mailto:neuracet@cet.ac.in">neuracet@cet.ac.in</a></li>
+        </ul>
+      </div>
+      <div class="footer-bottom">© 2026 NeuraCET × CGPU Student Wing · CET, Thiruvananthapuram</div>
+    </div>
+  </footer>
+
+  <!-- ================= MOBILE BOTTOM DOCK (4 tabs, shrink-on-scroll) ================= -->
+  <aside class="mobile-dock" id="mobileDock" aria-label="Quick navigation">
+    <nav class="mobile-dock-nav">
+      <a href="#programme">About</a>
+      <a href="#curriculum">Track</a>
+      <a href="#selection">Dates</a>
+      <a href="#apply">Apply</a>
+    </nav>
+  </aside>
+
+  <!-- ================= TOAST STACK ================= -->
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function () {
+      /*
+        Set FORM_ENDPOINT to your live backend URL (Supabase Edge Function, Firebase
+        Cloud Function, or Google Apps Script) once ready. Until then, submissions
+        are stored in localStorage for local testing.
+      */
+      const FORM_ENDPOINT = "";
+
+      // Calibrated Haptic Feedback (Web Vibration API)
+      const haptic = {
+        tap: () => navigator.vibrate && navigator.vibrate(8),
+        check: () => navigator.vibrate && navigator.vibrate([10, 20, 10]),
+        success: () => navigator.vibrate && navigator.vibrate([15, 35, 25]),
+        error: () => navigator.vibrate && navigator.vibrate([25, 30, 25])
+      };
+
+      // Compact Toast Stack (Esc to dismiss)
+      const toastStack = document.getElementById("toastStack");
+      function showToast(message, type) {
+        const toast = document.createElement("div");
+        toast.className = "toast" + (type ? " is-" + type : "");
+        toast.textContent = message;
+        toastStack.appendChild(toast);
+        requestAnimationFrame(() => toast.classList.add("is-visible"));
+        const dismiss = () => {
+          toast.classList.remove("is-visible");
+          setTimeout(() => toast.remove(), 220);
+        };
+        const timer = setTimeout(dismiss, 4200);
+        toast.addEventListener("click", () => { clearTimeout(timer); dismiss(); });
+      }
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          toastStack.innerHTML = "";
+          closeAllDropdowns();
+        }
+      });
+
+      // Desktop Nav Gliding Indicator + Active Section Tracking
+      const navLinks = Array.from(document.querySelectorAll("#desktopNav a"));
+      const navIndicator = document.getElementById("navIndicator");
+      const dockLinks = Array.from(document.querySelectorAll("#mobileDock a"));
+      const sections = ["programme", "curriculum", "selection", "faq", "apply"]
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+
+      function moveIndicator(link) {
+        if (!link || !navIndicator) return;
+        navIndicator.style.width = link.offsetWidth + "px";
+        navIndicator.style.transform = "translateX(" + link.offsetLeft + "px)";
+        navIndicator.style.opacity = "1";
+      }
+
+      navLinks.forEach((link) => {
+        link.addEventListener("mouseenter", () => moveIndicator(link));
+      });
+      document.getElementById("desktopNav").addEventListener("mouseleave", () => {
+        const active = navLinks.find((l) => l.classList.contains("is-active"));
+        if (active) moveIndicator(active);
+        else navIndicator.style.opacity = "0";
+      });
+
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const id = "#" + entry.target.id;
+            navLinks.forEach((l) => {
+              const match = l.getAttribute("href") === id;
+              l.classList.toggle("is-active", match);
+              if (match) moveIndicator(l);
+            });
+            dockLinks.forEach((l) => {
+              l.classList.toggle("is-active", l.getAttribute("href") === id);
+            });
+          });
+        }, { rootMargin: "-35% 0px -55% 0px" });
+        sections.forEach((s) => io.observe(s));
+      }
+
+      // Mobile Dock: Shrink-on-scroll + Tap-to-top on active tab
+      const mobileDock = document.getElementById("mobileDock");
+      let lastScrollY = window.scrollY;
+      window.addEventListener("scroll", () => {
+        const y = window.scrollY;
+        if (y > lastScrollY && y > 120) mobileDock.classList.add("is-compact");
+        else if (y < lastScrollY - 8) mobileDock.classList.remove("is-compact");
+        lastScrollY = y;
+      }, { passive: true });
+
+      dockLinks.forEach((link) => {
+        link.addEventListener("click", (e) => {
+          haptic.tap();
+          if (link.classList.contains("is-active")) {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        });
+      });
+
+      // Origin-Aware Smooth FAQ Accordions
+      document.querySelectorAll(".faq-item").forEach((item) => {
+        const trigger = item.querySelector(".faq-trigger");
+        trigger.addEventListener("click", () => {
+          haptic.tap();
+          const willOpen = !item.classList.contains("is-open");
+          document.querySelectorAll(".faq-item.is-open").forEach((other) => {
+            if (other !== item) {
+              other.classList.remove("is-open");
+              other.querySelector(".faq-trigger").setAttribute("aria-expanded", "false");
+            }
+          });
+          item.classList.toggle("is-open", willOpen);
+          trigger.setAttribute("aria-expanded", String(willOpen));
+        });
+      });
+
+      // Custom Origin-Aware Square Dropdowns
+      const dropdowns = Array.from(document.querySelectorAll(".dropdown"));
+      function closeAllDropdowns(except) {
+        dropdowns.forEach((dd) => {
+          if (dd === except) return;
+          dd.classList.remove("is-open");
+          dd.querySelector(".dropdown-trigger").setAttribute("aria-expanded", "false");
+        });
+      }
+
+      dropdowns.forEach((dd) => {
+        const fieldName = dd.getAttribute("data-dropdown");
+        const hiddenInput = dd.querySelector('input[type="hidden"]');
+        const trigger = dd.querySelector(".dropdown-trigger");
+        const valSpan = trigger.querySelector("span");
+        const options = Array.from(dd.querySelectorAll(".dropdown-option"));
+
+        trigger.addEventListener("click", (e) => {
+          e.stopPropagation();
+          haptic.tap();
+          const willOpen = !dd.classList.contains("is-open");
+          closeAllDropdowns(dd);
+          dd.classList.toggle("is-open", willOpen);
+          trigger.setAttribute("aria-expanded", String(willOpen));
+        });
+
+        options.forEach((opt) => {
+          opt.addEventListener("click", () => {
+            haptic.tap();
+            const val = opt.getAttribute("data-value");
+            hiddenInput.value = val;
+            valSpan.textContent = val;
+            trigger.classList.remove("is-placeholder");
+            options.forEach((o) => o.classList.toggle("is-selected", o === opt));
+            closeAllDropdowns();
+            validateField(fieldName);
+            trigger.focus();
+          });
+        });
+      });
+
+      document.addEventListener("click", () => closeAllDropdowns());
+
+      // Form Validation + Button-to-Progress Morph
+      const form = document.getElementById("applyForm");
+      const summary = document.getElementById("errorSummary");
+      const submitBtn = document.getElementById("submitBtn");
+      const submitLabel = submitBtn.querySelector(".btn-label");
+      const success = document.getElementById("success");
+
+      document.getElementById("commit").addEventListener("change", () => haptic.check());
+
+      const rules = {
+        fullName: (v) => v.trim().length >= 2 || "Enter your full name.",
+        email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || "Enter a valid email address (e.g. name@cet.ac.in).",
+        phone: (v) => v.replace(/\D/g, "").length >= 10 || "Enter a valid 10-digit WhatsApp number.",
+        department: (v) => v !== "" || "Select your branch.",
+        semester: (v) => v !== "" || "Select your current semester.",
+        motivation: (v) => v.trim().length >= 30 || "Share at least two sentences (30+ characters).",
+        github: (v) => !v.trim() || /^https?:\/\/(www\.)?github\.com\/[\w-]+\/?$/i.test(v.trim()) || "Use a full GitHub link (https://github.com/username).",
+        commit: (_, el) => el.checked || "Please confirm you can commit for the full 20 weeks."
+      };
+
+      function getFieldFocusEl(name) {
+        const dd = document.querySelector('[data-dropdown="' + name + '"] .dropdown-trigger');
+        return dd || form.elements[name];
+      }
+
+      function validateField(name) {
+        const el = form.elements[name];
+        const target = getFieldFocusEl(name);
+        const result = rules[name](el.value, el);
+        const errorEl = document.getElementById(name + "-error");
+        const ok = result === true;
+        target.setAttribute("aria-invalid", ok ? "false" : "true");
+        errorEl.textContent = ok ? "" : result;
+        errorEl.classList.toggle("visible", !ok);
+        return ok;
+      }
+
+      ["fullName", "email", "phone", "motivation", "github", "commit"].forEach((name) => {
+        const el = form.elements[name];
+        const evt = el.type === "checkbox" ? "change" : "blur";
+        el.addEventListener(evt, () => validateField(name));
+        el.addEventListener("input", () => {
+          if (el.getAttribute("aria-invalid") === "true") validateField(name);
+        });
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const invalid = Object.keys(rules).filter((name) => !validateField(name));
+
+        if (invalid.length) {
+          haptic.error();
+          summary.textContent = invalid.length === 1
+            ? "Please fix 1 highlighted field before submitting."
+            : "Please fix " + invalid.length + " highlighted fields before submitting.";
+          summary.classList.add("visible");
+          showToast(summary.textContent, "error");
+          getFieldFocusEl(invalid[0]).focus();
+          return;
+        }
+        summary.classList.remove("visible");
+
+        const data = Object.fromEntries(new FormData(form).entries());
+        data.commit = true;
+        data.submittedAt = new Date().toISOString();
+        data.reference = "AA-" + Date.now().toString(36).toUpperCase().slice(-6);
+
+        // Button-to-Progress Morph
+        submitBtn.disabled = true;
+        submitBtn.classList.add("is-loading");
+        submitLabel.textContent = "Submitting";
+
+        try {
+          if (FORM_ENDPOINT) {
+            const res = await fetch(FORM_ENDPOINT, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(data)
+            });
+            if (!res.ok) throw new Error("Request failed: " + res.status);
+          } else {
+            await new Promise((r) => setTimeout(r, 420));
+            const saved = JSON.parse(localStorage.getItem("aa_applications") || "[]");
+            saved.push(data);
+            localStorage.setItem("aa_applications", JSON.stringify(saved));
+          }
+
+          submitBtn.classList.remove("is-loading");
+          submitBtn.classList.add("is-done");
+          submitLabel.textContent = "Recorded ✓";
+          haptic.success();
+          showToast("Application received · Ref " + data.reference, "success");
+
+          setTimeout(() => {
+            document.getElementById("successName").textContent = data.fullName.trim().split(/\s+/)[0];
+            document.getElementById("successEmail").textContent = data.email.trim();
+            document.getElementById("successRef").textContent = "Reference: " + data.reference;
+            form.style.display = "none";
+            success.classList.add("visible");
+            document.getElementById("successTitle").focus();
+          }, 360);
+        } catch (err) {
+          haptic.error();
+          summary.textContent = "Submission failed. Please check your connection and try again.";
+          summary.classList.add("visible");
+          showToast(summary.textContent, "error");
+          submitBtn.disabled = false;
+          submitBtn.classList.remove("is-loading");
+          submitLabel.textContent = "Submit application";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
