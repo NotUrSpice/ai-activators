@@ -8,6 +8,7 @@ import {
   ExternalLink,
   FolderGit2,
   Github,
+  Instagram,
   Linkedin,
   Mail,
   Rocket,
@@ -1527,78 +1528,145 @@ export function LandingPage() {
       {/* ================= FOOTER ================= */}
       <footer
         data-glow-theme="dark"
-        className="border-t border-[#F7F2E8]/15 bg-[#0B0B09] py-12 text-[#F7F2E8]/75"
+        className="border-t border-[#F7F2E8]/15 bg-[#0B0B09] py-14 text-[#F7F2E8]/75"
       >
-        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
-          <div>
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 md:grid-cols-12 lg:px-8">
+          <div className="md:col-span-5">
             <div className="font-display text-lg font-extrabold text-[#F7F2E8]">
               AI Activators
             </div>
-            <p className="mt-1 text-sm">
+            <p className="mt-2 max-w-sm text-sm leading-relaxed">
               Run by NeuraCET, the Applied AI club of College of Engineering Trivandrum, together
               with CGPU Student Wing.
             </p>
+            <div className="mt-4 flex flex-wrap items-center gap-4 font-mono text-xs">
+              <Link to="/apply" className="text-[#FF5A1F] hover:underline">
+                Full Apply Page →
+              </Link>
+              {ENABLE_PORTALS && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => openStudentPortal("/student")}
+                    className="hover:text-[#FF5A1F]"
+                  >
+                    Student Portal
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRole("admin");
+                      navigate("/admin");
+                    }}
+                    className="hover:text-[#FF5A1F]"
+                  >
+                    Coordinator
+                  </button>
+                </>
+              )}
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 font-mono text-xs">
-            <Link to="/apply" className="hover:text-[#F7F2E8]">
-              Full Apply Page
-            </Link>
-            {ENABLE_PORTALS && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => openStudentPortal("/student")}
-                  className="hover:text-[#FF5A1F]"
-                >
-                  Student Portal
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRole("admin");
-                    navigate("/admin");
-                  }}
-                  className="hover:text-[#FF5A1F]"
-                >
-                  Coordinator
-                </button>
-              </>
-            )}
-            <a
-              href="https://neuracet.github.io/"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 hover:text-[#F7F2E8]"
-            >
-              <Rocket className="h-3.5 w-3.5" /> NeuraCET
-            </a>
-            <a
-              href="https://github.com/NeuraCET"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 hover:text-[#F7F2E8]"
-            >
-              <Github className="h-3.5 w-3.5" /> GitHub
-            </a>
-            <a
-              href="https://www.linkedin.com/in/neuracet/"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 hover:text-[#F7F2E8]"
-            >
-              <Linkedin className="h-3.5 w-3.5" /> LinkedIn
-            </a>
-            <a
-              href="mailto:neuracet26@gmail.com"
-              className="inline-flex items-center gap-1 hover:text-[#F7F2E8]"
-            >
-              <Mail className="h-3.5 w-3.5" /> Email
-            </a>
+          <div className="grid gap-8 sm:grid-cols-2 md:col-span-7">
+            <div>
+              <div className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF5A1F]">
+                NeuraCET
+              </div>
+              <ul className="mt-3 space-y-2.5 font-mono text-xs">
+                <li>
+                  <a
+                    href="https://neuracet.github.io/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 hover:text-[#F7F2E8]"
+                  >
+                    <Rocket className="h-3.5 w-3.5" /> NeuraCET Website
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://github.com/NeuraCET"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 hover:text-[#F7F2E8]"
+                  >
+                    <Github className="h-3.5 w-3.5" /> GitHub
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.linkedin.com/in/neuracet/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 hover:text-[#F7F2E8]"
+                  >
+                    <Linkedin className="h-3.5 w-3.5" /> LinkedIn
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="mailto:neuracet26@gmail.com"
+                    className="inline-flex items-center gap-2 hover:text-[#F7F2E8]"
+                  >
+                    <Mail className="h-3.5 w-3.5" /> neuracet26@gmail.com
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <div className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#5f8bff]">
+                CGPU &amp; Student Wing
+              </div>
+              <ul className="mt-3 space-y-2.5 font-mono text-xs">
+                <li>
+                  <a
+                    href="https://www.linkedin.com/in/cgpu-college-of-engineering-trivandrum/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 hover:text-[#F7F2E8]"
+                  >
+                    <Linkedin className="h-3.5 w-3.5" /> CGPU on LinkedIn
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.linkedin.com/company/cgpu-career-guidance-and-placement-unit-cet-trivandrum"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 hover:text-[#F7F2E8]"
+                  >
+                    <Linkedin className="h-3.5 w-3.5" /> CGPU Company Page
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.linkedin.com/company/cet-cgpu-student-wing"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 hover:text-[#F7F2E8]"
+                  >
+                    <Linkedin className="h-3.5 w-3.5" /> CGPU Student Wing on LinkedIn
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.instagram.com/cgpu.students.wing.cet"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 hover:text-[#F7F2E8]"
+                  >
+                    <Instagram className="h-3.5 w-3.5" /> CGPU Student Wing on Instagram
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
-        <div className="mx-auto mt-8 max-w-7xl border-t border-[#F7F2E8]/15 px-4 pt-5 font-mono text-xs sm:px-6 lg:px-8">
-          © 2026 NeuraCET × CGPU Student Wing · CET, Thiruvananthapuram
+
+        <div className="mx-auto mt-10 flex max-w-7xl flex-col justify-between gap-3 border-t border-[#F7F2E8]/15 px-4 pt-6 font-mono text-xs sm:flex-row sm:items-center sm:px-6 lg:px-8">
+          <span>© 2026 NeuraCET × CGPU Student Wing · CET, Thiruvananthapuram</span>
+          <span className="text-[#F7F2E8]/90">Crafted with ❤️ by NeuraCET for CET</span>
         </div>
       </footer>
     </div>
