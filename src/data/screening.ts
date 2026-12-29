@@ -6,7 +6,7 @@ export const INITIAL_SCREENING_CONFIG: ScreeningConfig = {
   totalQuestions: 10,
   passingPercentage: 60,
   isWindowOpen: true,
-  windowLabel: "10–12 Jan 2027 · Screening Window Active (Demo Mode)",
+  windowLabel: "16–17 Jan 2027 · Screening Window Active (Demo Mode)",
   instructions: [
     "This 10-question diagnostic evaluates programming logic, foundational probability/math reasoning, systems thinking, and practical AI engineering judgement.",
     "Prior Machine Learning or deep learning framework experience is NOT required to pass.",

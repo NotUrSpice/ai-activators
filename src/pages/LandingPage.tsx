@@ -119,21 +119,21 @@ const SELECTION_TIMELINE = [
   {
     num: "01",
     tag: "Open Now",
-    date: "By Tue, 5 Jan 2027",
+    date: "By Thu, 14 Jan 2027",
     title: "Apply",
     desc: "Submit the short application form below.",
     current: true,
   },
   {
     num: "02",
-    date: "Sun–Tue, 10–12 Jan",
+    date: "Sat–Sun, 16–17 Jan",
     title: "Screening test",
     desc: "30-minute online test of logic, basic programming, and maths reasoning. No AI knowledge tested.",
     current: false,
   },
   {
     num: "03",
-    date: "Sat, 16 Jan 2027",
+    date: "Mon, 18 Jan 2027",
     title: "Results",
     desc: "Selected students are notified by email and WhatsApp.",
     current: false,
@@ -485,7 +485,6 @@ export function LandingPage() {
               <span className="h-2 w-2 bg-[#FF5A1F]" />
               <span>01 · The Identity</span>
             </span>
-            <span className="text-[#68645A]">Interactive WebGL Mesh</span>
           </div>
 
           <div className="mt-6 cursor-target sm:mt-8" data-cursor-label="Drag">
@@ -541,7 +540,7 @@ export function LandingPage() {
                 Deadline
               </dt>
               <dd className="mt-2 font-display text-2xl font-extrabold text-[#B23C0C]">
-                5 Jan 2027
+                14 Jan 2027
                 <span className="mt-1 block font-sans text-xs font-medium text-[#4A473F]">
                   Any CET branch
                 </span>
@@ -904,7 +903,7 @@ export function LandingPage() {
         </div>
       </ScrollChapter>
 
-      <ScrollKineticBridge dark text="DEADLINE 5 JAN 2027 · SCREENING TEST 10–12 JAN · KICKOFF 20 JAN" />
+      <ScrollKineticBridge dark text="DEADLINE 14 JAN 2027 · SCREENING TEST 16–17 JAN · RESULTS 18 JAN · KICKOFF 20 JAN" />
 
       {/* ================= 05 FAQ (DotGrid Interactive Backdrop) ================= */}
       <section
@@ -973,10 +972,10 @@ export function LandingPage() {
               <p className="mt-4 text-base text-[#F7F2E8]/75">
                 Still unsure? Write to{" "}
                 <a
-                  href="mailto:neuracet@cet.ac.in"
+                  href="mailto:neuracet26@gmail.com"
                   className="text-[#FF5A1F] underline decoration-1 underline-offset-4 hover:text-[#F7F2E8]"
                 >
-                  neuracet@cet.ac.in
+                  neuracet26@gmail.com
                 </a>
                 .
               </p>
@@ -1105,7 +1104,7 @@ export function LandingPage() {
               />
               <p className="mt-3 text-base leading-relaxed text-[#F7F2E8]/75">
                 One short form. Screening test details will be sent to your email and WhatsApp
-                before 10 Jan 2027.
+                on or before 15 Jan 2027.
               </p>
 
               <ul className="mt-7 space-y-2.5 border-t border-[#F7F2E8]/20 pt-5 font-mono text-xs text-[#F7F2E8]/75">
@@ -1141,7 +1140,7 @@ export function LandingPage() {
                   </p>
                   <div className="border border-[#0B0B09]/20 bg-[#FBF9F3] p-4 text-sm">
                     <strong className="block font-display text-base">What happens next</strong>
-                    Screening test details will reach {form.email} before 10–12 Jan 2027.
+                    Screening test details will reach {form.email} on or before 15 Jan 2027.
                   </div>
                   <div className="font-mono text-xs font-bold text-[#68645A]">
                     Reference: {submittedRef}
@@ -1591,7 +1590,7 @@ export function LandingPage() {
               <Linkedin className="h-3.5 w-3.5" /> LinkedIn
             </a>
             <a
-              href="mailto:neuracet@cet.ac.in"
+              href="mailto:neuracet26@gmail.com"
               className="inline-flex items-center gap-1 hover:text-[#F7F2E8]"
             >
               <Mail className="h-3.5 w-3.5" /> Email

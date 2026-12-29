@@ -192,7 +192,7 @@ export function ApplyPage() {
                   <>
                     <strong>Confirmed:</strong> Your application is saved in our cohort database.
                     Screening test instructions will be sent to{" "}
-                    <strong>{submittedRecord.email}</strong> before 10–12 Jan 2027.
+                    <strong>{submittedRecord.email}</strong> on or before 15 Jan 2027.
                   </>
                 ) : (
                   <>

@@ -3,7 +3,7 @@ import type { Cohort } from "@/types";
 export const COHORT_CONFIG: Cohort = {
   id: "cohort-2026-01",
   name: "AI Activators — Cohort 01",
-  batchCode: "CET-AA-2026",
+  batchCode: "AI Activators",
   organizers: "NeuraCET × CGPU Student Wing",
   institution: "College of Engineering Trivandrum (CET)",
   durationSummary: "6 Months (16-Week Guided Programme + 4-Week Independent Capstone)",
@@ -26,21 +26,21 @@ export const COHORT_CONFIG: Cohort = {
     {
       id: "date-apps-close",
       label: "Application Deadline",
-      date: "05 Jan 2027",
+      date: "14 Jan 2027",
       detail: "Final submission cutoff for motivation, GitHub/LinkedIn links, and branch details.",
       status: "active",
     },
     {
       id: "date-screening",
       label: "Screening Assessment",
-      date: "10–12 Jan 2027",
+      date: "16–17 Jan 2027",
       detail: "Timed online diagnostic covering Python logic, probability, systems reasoning, and problem framing.",
       status: "upcoming",
     },
     {
       id: "date-results",
       label: "Cohort Selection Results",
-      date: "16 Jan 2027",
+      date: "18 Jan 2027",
       detail: "Shortlist & final 35–40 member cohort roster published via portal and CGPU notice.",
       status: "upcoming",
     },
