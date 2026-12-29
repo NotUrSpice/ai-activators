@@ -1,23 +1,80 @@
+import { Suspense, lazy } from "react";
 import { Link, Navigate, Route, Routes } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { PortalLayout } from "@/layouts/PortalLayout";
 import { PublicLayout } from "@/layouts/PublicLayout";
 import { ApplyPage } from "@/pages/ApplyPage";
 import { LandingPage } from "@/pages/LandingPage";
-import { AdminAnnouncementsPage } from "@/pages/admin/AdminAnnouncementsPage";
-import { AdminCandidatesPage } from "@/pages/admin/AdminCandidatesPage";
-import { AdminCurriculumPage } from "@/pages/admin/AdminCurriculumPage";
-import { AdminOverviewPage } from "@/pages/admin/AdminOverviewPage";
-import { AdminSchedulePage } from "@/pages/admin/AdminSchedulePage";
-import { AdminScreeningPage } from "@/pages/admin/AdminScreeningPage";
-import { AnnouncementsPage } from "@/pages/student/AnnouncementsPage";
-import { CurriculumPage } from "@/pages/student/CurriculumPage";
-import { ProfilePage } from "@/pages/student/ProfilePage";
-import { ProjectsPage } from "@/pages/student/ProjectsPage";
-import { ResourcesPage } from "@/pages/student/ResourcesPage";
-import { SchedulePage } from "@/pages/student/SchedulePage";
-import { ScreeningPage } from "@/pages/student/ScreeningPage";
-import { StudentDashboardPage } from "@/pages/student/StudentDashboardPage";
+
+// Student & Admin portals are excluded from the public build unless VITE_ENABLE_PORTALS="true"
+const ENABLE_PORTALS = import.meta.env.VITE_ENABLE_PORTALS === "true";
+
+const PortalLayout = lazy(() =>
+  import("@/layouts/PortalLayout").then((m) => ({ default: m.PortalLayout }))
+);
+const AdminAnnouncementsPage = lazy(() =>
+  import("@/pages/admin/AdminAnnouncementsPage").then((m) => ({
+    default: m.AdminAnnouncementsPage,
+  }))
+);
+const AdminCandidatesPage = lazy(() =>
+  import("@/pages/admin/AdminCandidatesPage").then((m) => ({
+    default: m.AdminCandidatesPage,
+  }))
+);
+const AdminCurriculumPage = lazy(() =>
+  import("@/pages/admin/AdminCurriculumPage").then((m) => ({
+    default: m.AdminCurriculumPage,
+  }))
+);
+const AdminOverviewPage = lazy(() =>
+  import("@/pages/admin/AdminOverviewPage").then((m) => ({
+    default: m.AdminOverviewPage,
+  }))
+);
+const AdminSchedulePage = lazy(() =>
+  import("@/pages/admin/AdminSchedulePage").then((m) => ({
+    default: m.AdminSchedulePage,
+  }))
+);
+const AdminScreeningPage = lazy(() =>
+  import("@/pages/admin/AdminScreeningPage").then((m) => ({
+    default: m.AdminScreeningPage,
+  }))
+);
+const AnnouncementsPage = lazy(() =>
+  import("@/pages/student/AnnouncementsPage").then((m) => ({
+    default: m.AnnouncementsPage,
+  }))
+);
+const CurriculumPage = lazy(() =>
+  import("@/pages/student/CurriculumPage").then((m) => ({
+    default: m.CurriculumPage,
+  }))
+);
+const ProfilePage = lazy(() =>
+  import("@/pages/student/ProfilePage").then((m) => ({ default: m.ProfilePage }))
+);
+const ProjectsPage = lazy(() =>
+  import("@/pages/student/ProjectsPage").then((m) => ({ default: m.ProjectsPage }))
+);
+const ResourcesPage = lazy(() =>
+  import("@/pages/student/ResourcesPage").then((m) => ({
+    default: m.ResourcesPage,
+  }))
+);
+const SchedulePage = lazy(() =>
+  import("@/pages/student/SchedulePage").then((m) => ({ default: m.SchedulePage }))
+);
+const ScreeningPage = lazy(() =>
+  import("@/pages/student/ScreeningPage").then((m) => ({
+    default: m.ScreeningPage,
+  }))
+);
+const StudentDashboardPage = lazy(() =>
+  import("@/pages/student/StudentDashboardPage").then((m) => ({
+    default: m.StudentDashboardPage,
+  }))
+);
 
 export const ROUTES = {
   home: "/",
@@ -47,17 +104,19 @@ function NotFoundPage() {
     <PublicLayout>
       <div className="bg-dots-cream flex min-h-[70vh] flex-col items-center justify-center px-4 text-center">
         <div className="border-2 border-[#0B0B09] bg-[#FFFCF5] p-8 shadow-[6px_6px_0px_#FF5A1F]">
-          <div className="font-mono text-xs font-bold uppercase text-[#0047FF]">404 · Route Not Found</div>
+          <div className="font-mono text-xs font-bold uppercase text-[#0047FF]">
+            404 · Page Not Found
+          </div>
           <h1 className="mt-2 font-display text-4xl font-bold uppercase">Page Not Found</h1>
           <p className="mt-2 max-w-md text-sm text-[#44463F]">
-            The requested AI Activators route does not exist. Return to the main portal.
+            The requested AI Activators page does not exist.
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <Link to="/">
-              <Button variant="primary">Landing Page</Button>
+              <Button variant="primary">Back to Home</Button>
             </Link>
-            <Link to="/student">
-              <Button variant="secondary">Student Portal</Button>
+            <Link to="/apply">
+              <Button variant="outline">Apply Now</Button>
             </Link>
           </div>
         </div>
@@ -87,125 +146,161 @@ export function AppRoutes() {
         }
       />
 
-      {/* Student Portal */}
-      <Route
-        path={ROUTES.student.dashboard}
-        element={
-          <PortalLayout mode="student">
-            <StudentDashboardPage />
-          </PortalLayout>
-        }
-      />
-      <Route
-        path={ROUTES.student.curriculum}
-        element={
-          <PortalLayout mode="student">
-            <CurriculumPage />
-          </PortalLayout>
-        }
-      />
-      <Route
-        path={ROUTES.student.schedule}
-        element={
-          <PortalLayout mode="student">
-            <SchedulePage />
-          </PortalLayout>
-        }
-      />
-      <Route
-        path={ROUTES.student.screening}
-        element={
-          <PortalLayout mode="student">
-            <ScreeningPage />
-          </PortalLayout>
-        }
-      />
-      <Route
-        path={ROUTES.student.resources}
-        element={
-          <PortalLayout mode="student">
-            <ResourcesPage />
-          </PortalLayout>
-        }
-      />
-      <Route
-        path={ROUTES.student.projects}
-        element={
-          <PortalLayout mode="student">
-            <ProjectsPage />
-          </PortalLayout>
-        }
-      />
-      <Route
-        path={ROUTES.student.announcements}
-        element={
-          <PortalLayout mode="student">
-            <AnnouncementsPage />
-          </PortalLayout>
-        }
-      />
-      <Route
-        path={ROUTES.student.profile}
-        element={
-          <PortalLayout mode="student">
-            <ProfilePage />
-          </PortalLayout>
-        }
-      />
+      {ENABLE_PORTALS ? (
+        <>
+          <Route
+            path={ROUTES.student.dashboard}
+            element={
+              <Suspense fallback={null}>
+                <PortalLayout mode="student">
+                  <StudentDashboardPage />
+                </PortalLayout>
+              </Suspense>
+            }
+          />
+          <Route
+            path={ROUTES.student.curriculum}
+            element={
+              <Suspense fallback={null}>
+                <PortalLayout mode="student">
+                  <CurriculumPage />
+                </PortalLayout>
+              </Suspense>
+            }
+          />
+          <Route
+            path={ROUTES.student.schedule}
+            element={
+              <Suspense fallback={null}>
+                <PortalLayout mode="student">
+                  <SchedulePage />
+                </PortalLayout>
+              </Suspense>
+            }
+          />
+          <Route
+            path={ROUTES.student.screening}
+            element={
+              <Suspense fallback={null}>
+                <PortalLayout mode="student">
+                  <ScreeningPage />
+                </PortalLayout>
+              </Suspense>
+            }
+          />
+          <Route
+            path={ROUTES.student.resources}
+            element={
+              <Suspense fallback={null}>
+                <PortalLayout mode="student">
+                  <ResourcesPage />
+                </PortalLayout>
+              </Suspense>
+            }
+          />
+          <Route
+            path={ROUTES.student.projects}
+            element={
+              <Suspense fallback={null}>
+                <PortalLayout mode="student">
+                  <ProjectsPage />
+                </PortalLayout>
+              </Suspense>
+            }
+          />
+          <Route
+            path={ROUTES.student.announcements}
+            element={
+              <Suspense fallback={null}>
+                <PortalLayout mode="student">
+                  <AnnouncementsPage />
+                </PortalLayout>
+              </Suspense>
+            }
+          />
+          <Route
+            path={ROUTES.student.profile}
+            element={
+              <Suspense fallback={null}>
+                <PortalLayout mode="student">
+                  <ProfilePage />
+                </PortalLayout>
+              </Suspense>
+            }
+          />
 
-      {/* Admin / Coordinator Dashboard */}
-      <Route
-        path={ROUTES.admin.overview}
-        element={
-          <PortalLayout mode="admin">
-            <AdminOverviewPage />
-          </PortalLayout>
-        }
-      />
-      <Route
-        path={ROUTES.admin.candidates}
-        element={
-          <PortalLayout mode="admin">
-            <AdminCandidatesPage />
-          </PortalLayout>
-        }
-      />
-      <Route
-        path={ROUTES.admin.curriculum}
-        element={
-          <PortalLayout mode="admin">
-            <AdminCurriculumPage />
-          </PortalLayout>
-        }
-      />
-      <Route
-        path={ROUTES.admin.schedule}
-        element={
-          <PortalLayout mode="admin">
-            <AdminSchedulePage />
-          </PortalLayout>
-        }
-      />
-      <Route
-        path={ROUTES.admin.screening}
-        element={
-          <PortalLayout mode="admin">
-            <AdminScreeningPage />
-          </PortalLayout>
-        }
-      />
-      <Route
-        path={ROUTES.admin.announcements}
-        element={
-          <PortalLayout mode="admin">
-            <AdminAnnouncementsPage />
-          </PortalLayout>
-        }
-      />
+          <Route
+            path={ROUTES.admin.overview}
+            element={
+              <Suspense fallback={null}>
+                <PortalLayout mode="admin">
+                  <AdminOverviewPage />
+                </PortalLayout>
+              </Suspense>
+            }
+          />
+          <Route
+            path={ROUTES.admin.candidates}
+            element={
+              <Suspense fallback={null}>
+                <PortalLayout mode="admin">
+                  <AdminCandidatesPage />
+                </PortalLayout>
+              </Suspense>
+            }
+          />
+          <Route
+            path={ROUTES.admin.curriculum}
+            element={
+              <Suspense fallback={null}>
+                <PortalLayout mode="admin">
+                  <AdminCurriculumPage />
+                </PortalLayout>
+              </Suspense>
+            }
+          />
+          <Route
+            path={ROUTES.admin.schedule}
+            element={
+              <Suspense fallback={null}>
+                <PortalLayout mode="admin">
+                  <AdminSchedulePage />
+                </PortalLayout>
+              </Suspense>
+            }
+          />
+          <Route
+            path={ROUTES.admin.screening}
+            element={
+              <Suspense fallback={null}>
+                <PortalLayout mode="admin">
+                  <AdminScreeningPage />
+                </PortalLayout>
+              </Suspense>
+            }
+          />
+          <Route
+            path={ROUTES.admin.announcements}
+            element={
+              <Suspense fallback={null}>
+                <PortalLayout mode="admin">
+                  <AdminAnnouncementsPage />
+                </PortalLayout>
+              </Suspense>
+            }
+          />
+          <Route path="/screening" element={<Navigate to="/student/screening" replace />} />
+          <Route path="/curriculum" element={<Navigate to="/student/curriculum" replace />} />
+        </>
+      ) : (
+        <>
+          <Route path="/student/*" element={<Navigate to="/" replace />} />
+          <Route path="/admin/*" element={<Navigate to="/" replace />} />
+          <Route path="/screening" element={<Navigate to="/#selection" replace />} />
+          <Route path="/curriculum" element={<Navigate to="/#curriculum" replace />} />
+        </>
+      )}
 
-      {/* Helpful redirects & 404 */}
-      <Route path="/screening" element={<Navigate to="/student/screening" replace />} />
-      <Route path="/curriculum" element={<Navigate to="/student/curriculum" replace />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

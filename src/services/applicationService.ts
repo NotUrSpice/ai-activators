@@ -1,4 +1,5 @@
 import { DEFAULT_DEMO_STUDENT, INITIAL_APPLICATIONS } from "@/data/candidates";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import type { Application, ApplicationStatus, Student } from "@/types";
 import { delay, loadFromStorage, saveToStorage } from "./storage";
 
@@ -7,6 +8,15 @@ const STUDENT_KEY = "ai_activators_active_student_v1";
 
 export type ApplicationInput = Omit<Application, "id" | "status" | "submittedAt">;
 
+function makeRefCode(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let suffix = "";
+  for (let i = 0; i < 6; i++) {
+    suffix += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return `AA-${suffix}`;
+}
+
 export const applicationService = {
   async getApplications(): Promise<Application[]> {
     await delay(80);
@@ -14,18 +24,55 @@ export const applicationService = {
   },
 
   async submitApplication(input: ApplicationInput): Promise<Application> {
+    const refCode = makeRefCode();
+    const submittedAt = new Date().toISOString().slice(0, 10);
+
+    // Live Supabase database insert when configured via VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase.from("applications").insert([
+        {
+          ref_code: refCode,
+          full_name: input.fullName,
+          email: input.email.toLowerCase(),
+          phone: input.phone,
+          college: input.college,
+          department: input.department,
+          semester: input.semester,
+          github_url: input.githubUrl,
+          linkedin_url: input.linkedinUrl,
+          prior_experience: input.priorExperience,
+          motivation: input.motivation,
+          status: "submitted",
+        },
+      ]);
+
+      if (error) {
+        if (error.code === "23505") {
+          throw new Error("An application with this email has already been submitted.");
+        }
+        throw new Error(error.message || "Could not save application to database.");
+      }
+
+      return {
+        ...input,
+        id: refCode,
+        status: "submitted",
+        submittedAt,
+      };
+    }
+
+    // Fallback local mock persistence when Supabase keys are not yet configured
     await delay(220);
     const current = loadFromStorage<Application[]>(APPLICATIONS_KEY, INITIAL_APPLICATIONS);
     const created: Application = {
       ...input,
-      id: `app-${String(current.length + 1).padStart(3, "0")}`,
+      id: refCode,
       status: "submitted",
-      submittedAt: new Date().toISOString().slice(0, 10),
+      submittedAt,
     };
     const updated = [created, ...current];
     saveToStorage(APPLICATIONS_KEY, updated);
 
-    // Sync active student demo record with newly submitted applicant info
     const student = loadFromStorage<Student>(STUDENT_KEY, DEFAULT_DEMO_STUDENT);
     saveToStorage<Student>(STUDENT_KEY, {
       ...student,

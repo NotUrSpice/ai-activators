@@ -1,666 +1,1584 @@
-import { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
+  ArrowDown,
   ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  Calendar,
-  CheckCircle2,
-  Clock,
+  Check,
+  ChevronDown,
+  ExternalLink,
+  FolderGit2,
   Github,
   Linkedin,
   Mail,
-  Plus,
   Rocket,
-  Terminal,
 } from "lucide-react";
-import { BrandLockup } from "@/components/common/BrandMark";
-import { MarqueeBand } from "@/components/common/MarqueeBand";
+import { InteractiveAiLogoStage } from "@/components/common/AiActivatorsLogo";
+import { Reveal } from "@/components/common/AnimatedPrimitives";
 import { ModuleDetailDialog } from "@/components/common/ModuleDetailDialog";
-import { SectionHeader } from "@/components/common/SectionHeader";
-import { TagRow } from "@/components/common/TagRow";
+import CRTWarp from "@/components/interactive/CRTWarp";
+import DotGrid from "@/components/interactive/DotGrid";
+import FluxLines from "@/components/interactive/FluxLines";
+import Prism from "@/components/interactive/Prism";
+import Scanner from "@/components/interactive/Scanner";
+import {
+  InteractiveCurriculumStage,
+  ReactivePillarExplorer,
+  ScrollChapter,
+  ScrollKineticBridge,
+  ScrollProgressRail,
+} from "@/components/interactive/ScrollChoreography";
+import TargetCursor from "@/components/interactive/TargetCursor";
+import WarpText from "@/components/interactive/WarpText";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog } from "@/components/ui/dialog";
 import { useApp } from "@/context/AppContext";
-import { COHORT_CONFIG, LANDING_FAQS, SELECTION_STAGES } from "@/data/cohortConfig";
-import {
-  CAPSTONE_SCHEDULE,
-  COMPETENCY_PILLARS,
-  DESIGN_PRINCIPLES,
-  DOCUMENTATION_PHILOSOPHY,
-  INITIAL_MODULES,
-  LEARNING_LEVELS,
-} from "@/data/syllabus";
-import type { Module } from "@/types";
+import { COHORT_CONFIG, LANDING_FAQS } from "@/data/cohortConfig";
+import { INITIAL_MODULES } from "@/data/syllabus";
+import { isSupabaseConfigured } from "@/lib/supabase";
+import { applicationService } from "@/services/applicationService";
+import type { Module, Project } from "@/types";
 import { cn } from "@/utils/cn";
 
-const MONTH_TABS = [
-  { id: "m1", label: "Month 1 (W1–4)", weeks: [1, 2, 3, 4] },
-  { id: "m2", label: "Month 2 (W5–8)", weeks: [5, 6, 7, 8] },
-  { id: "m3", label: "Month 3 (W9–12)", weeks: [9, 10, 11, 12] },
-  { id: "m4", label: "Month 4 (W13–16)", weeks: [13, 14, 15, 16] },
+const ENABLE_PORTALS = import.meta.env.VITE_ENABLE_PORTALS === "true";
+
+const BRANCHES = [
+  "Computer Science & Engineering",
+  "Electronics & Communication Engineering",
+  "Electrical & Electronics Engineering",
+  "Mechanical Engineering",
+  "Civil Engineering",
+  "Industrial Engineering",
+  "Applied Electronics & Instrumentation",
+  "Architecture",
+  "Other",
 ];
 
-const PHASE_SURFACE_TONES: Record<
-  string,
-  "beige" | "sage" | "mist" | "lavender" | "clay" | "ochre" | "techgreen" | "concrete"
-> = {
-  "Phase I": "beige",
-  "Phase II": "sage",
-  "Phase III": "mist",
-  "Phase IV": "lavender",
-  "Phase V": "clay",
-  "Phase VI": "ochre",
-  "Phase VII": "techgreen",
-  "Phase VIII": "concrete",
-};
+const SEMESTERS = ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"];
+
+const PHASES_OVERVIEW = [
+  {
+    idx: "01",
+    title: "Engineering foundations",
+    weeks: "Weeks 1–2",
+    desc: "Python projects, Git and GitHub, APIs, testing, and working with AI coding assistants.",
+    module: INITIAL_MODULES[0],
+  },
+  {
+    idx: "02",
+    title: "Machine learning",
+    weeks: "Weeks 3–4",
+    desc: "Train and evaluate models with scikit-learn, then build neural networks in PyTorch.",
+    module: INITIAL_MODULES[2],
+  },
+  {
+    idx: "03",
+    title: "Large language models",
+    weeks: "Weeks 5–6",
+    desc: "How LLMs work, and how to build apps with prompts, structured outputs, and tool calls.",
+    module: INITIAL_MODULES[4],
+  },
+  {
+    idx: "04",
+    title: "Retrieval (RAG)",
+    weeks: "Weeks 7–8",
+    desc: "Ground model answers in your own documents using embeddings and vector search.",
+    module: INITIAL_MODULES[6],
+  },
+  {
+    idx: "05",
+    title: "AI agents",
+    weeks: "Weeks 9–11",
+    desc: "Multi-step, tool-using agents with LangGraph and the Model Context Protocol (MCP).",
+    module: INITIAL_MODULES[9],
+  },
+  {
+    idx: "06",
+    title: "Evaluation",
+    weeks: "Week 12",
+    desc: "Measure, debug, and improve AI systems with test datasets and tracing.",
+    module: INITIAL_MODULES[11],
+  },
+  {
+    idx: "07",
+    title: "Production",
+    weeks: "Weeks 13–14",
+    desc: "Turn your work into a real service with FastAPI, Docker, and cloud deployment.",
+    module: INITIAL_MODULES[12],
+  },
+  {
+    idx: "08",
+    title: "System design",
+    weeks: "Weeks 15–16",
+    desc: "Plan architecture and trade-offs, and prepare your capstone proposal.",
+    module: INITIAL_MODULES[14],
+  },
+];
+
+const SELECTION_TIMELINE = [
+  {
+    num: "01",
+    tag: "Open Now",
+    date: "By Tue, 5 Jan 2027",
+    title: "Apply",
+    desc: "Submit the short application form below.",
+    current: true,
+  },
+  {
+    num: "02",
+    date: "Sun–Tue, 10–12 Jan",
+    title: "Screening test",
+    desc: "30-minute online test of logic, basic programming, and maths reasoning. No AI knowledge tested.",
+    current: false,
+  },
+  {
+    num: "03",
+    date: "Sat, 16 Jan 2027",
+    title: "Results",
+    desc: "Selected students are notified by email and WhatsApp.",
+    current: false,
+  },
+  {
+    num: "04",
+    date: "Wed, 20 Jan 2027",
+    title: "Kickoff",
+    desc: "Orientation, GitHub onboarding, and Week 1 begins.",
+    current: false,
+  },
+];
+
+const PAGE_CHAPTERS = [
+  { id: "hero", code: "00", label: "Intro" },
+  { id: "identity", code: "01", label: "Identity" },
+  { id: "programme", code: "02", label: "Programme" },
+  { id: "curriculum", code: "03", label: "Curriculum" },
+  { id: "selection", code: "04", label: "Selection" },
+  { id: "faq", code: "05", label: "FAQ" },
+  { id: "apply", code: "06", label: "Apply" },
+];
 
 export function LandingPage() {
-  const { setRole } = useApp();
+  const { setRole, refreshStudent, notify } = useApp();
   const navigate = useNavigate();
-  const [curriculumView, setCurriculumView] = useState("syllabus");
-  const [selectedMonth, setSelectedMonth] = useState("m1");
+
   const [activeModule, setActiveModule] = useState<Module | null>(null);
+  const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [openFaqId, setOpenFaqId] = useState<string>(LANDING_FAQS[0].id);
 
-  const activeMonthObj = MONTH_TABS.find((m) => m.id === selectedMonth) ?? MONTH_TABS[0];
-  const previewModules = INITIAL_MODULES.filter((m) =>
-    activeMonthObj.weeks.includes(m.weekNumber)
-  );
+  // Custom square dropdown state
+  const [openDropdown, setOpenDropdown] = useState<"department" | "semester" | null>(null);
+  const dropdownContainerRef = useRef<HTMLDivElement>(null);
+
+  // Inline registration form state
+  const [form, setForm] = useState({
+    fullName: "",
+    email: "",
+    phone: "",
+    department: "",
+    semester: "",
+    motivation: "",
+    experience: "",
+    github: "",
+    commit: false,
+  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitState, setSubmitState] = useState<"idle" | "loading" | "done">("idle");
+  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (
+        dropdownContainerRef.current &&
+        !dropdownContainerRef.current.contains(e.target as Node)
+      ) {
+        setOpenDropdown(null);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenDropdown(null);
+    };
+    document.addEventListener("click", onDocClick);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("click", onDocClick);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
 
   const openStudentPortal = (path = "/student") => {
     setRole("student");
     navigate(path);
   };
 
+  const validateField = (key: keyof typeof form, val = form[key]): string => {
+    if (key === "fullName" && String(val).trim().length < 2) return "Enter your full name.";
+    if (key === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(val).trim()))
+      return "Enter a valid email address (e.g. name@cet.ac.in).";
+    if (key === "phone" && String(val).replace(/\D/g, "").length < 10)
+      return "Enter a valid 10-digit WhatsApp number.";
+    if (key === "department" && !String(val)) return "Select your branch.";
+    if (key === "semester" && !String(val)) return "Select your current semester.";
+    if (key === "motivation" && String(val).trim().length < 30)
+      return "Share at least two sentences (30+ characters).";
+    if (
+      key === "github" &&
+      String(val).trim() &&
+      !/^https?:\/\/(www\.)?github\.com\/[\w-]+\/?$/i.test(String(val).trim())
+    ) {
+      return "Use a full GitHub link (https://github.com/username).";
+    }
+    if (key === "commit" && !val)
+      return "Please confirm you can commit for the full 20 weeks.";
+    return "";
+  };
+
+  const handleFieldChange = (key: keyof typeof form, value: string | boolean) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+    if (errors[key]) {
+      const msg = validateField(key, value);
+      setErrors((prev) => {
+        const next = { ...prev };
+        if (msg) next[key] = msg;
+        else delete next[key];
+        return next;
+      });
+    }
+  };
+
+  const handleFormSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const keys: (keyof typeof form)[] = [
+      "fullName",
+      "email",
+      "phone",
+      "department",
+      "semester",
+      "motivation",
+      "github",
+      "commit",
+    ];
+    const nextErrors: Record<string, string> = {};
+    keys.forEach((k) => {
+      const msg = validateField(k);
+      if (msg) nextErrors[k] = msg;
+    });
+    setErrors(nextErrors);
+
+    const invalidCount = Object.keys(nextErrors).length;
+    if (invalidCount > 0) {
+      notify({
+        title: `Fix ${invalidCount} highlighted field${invalidCount > 1 ? "s" : ""}`,
+        description: "Check the form fields marked in red before submitting.",
+        variant: "error",
+      });
+      return;
+    }
+
+    setSubmitState("loading");
+    try {
+      const created = await applicationService.submitApplication({
+        fullName: form.fullName.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        college: "College of Engineering Trivandrum (CET)",
+        department: form.department,
+        semester: form.semester,
+        githubUrl: form.github.trim() || "https://github.com/pending-setup",
+        linkedinUrl: "https://linkedin.com/in/pending-setup",
+        priorExperience:
+          form.experience.trim() || "Complete beginner eager to learn.",
+        motivation: form.motivation.trim(),
+      });
+      await refreshStudent();
+      setSubmitState("done");
+
+      const refCode = created.id.startsWith("AA-")
+        ? created.id
+        : `AA-${created.id.toUpperCase()}`;
+      notify({
+        title: `Application received · Ref ${refCode}`,
+        description: isSupabaseConfigured
+          ? "Saved securely to the AI Activators cohort database."
+          : "Recorded locally on this device (connect Supabase env keys to persist remotely).",
+        variant: "success",
+      });
+
+      window.setTimeout(() => {
+        setSubmittedRef(refCode);
+      }, 320);
+    } catch (err) {
+      setSubmitState("idle");
+      notify({
+        title: "Could not submit application",
+        description:
+          err instanceof Error ? err.message : "Please try again in a moment.",
+        variant: "error",
+      });
+    }
+  };
+
   return (
-    <div className="overflow-x-hidden">
-      {/* HERO SECTION */}
-      <section className="bg-grid-dark relative border-b-2 border-[#11110F] text-[#F3EEDF]">
-        <div className="mx-auto max-w-7xl px-4 pb-16 pt-14 sm:px-6 lg:px-8 lg:pb-20 lg:pt-20">
-          <div className="grid items-end gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-8">
-              <div className="mb-6 inline-flex flex-wrap items-center gap-2.5 border border-[#F3EEDF]/40 bg-[#202321] px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-widest">
-                <span className="h-2.5 w-2.5 bg-[#FF5722]" />
-                <span>NeuraCET × CGPU Student Wing</span>
-                <span className="text-[#F3EEDF]/40">·</span>
-                <span className="text-[#B8C9D9]">CET Trivandrum</span>
-              </div>
+    <div className="overflow-x-clip pb-16 md:pb-0">
+      <TargetCursor
+        spinDuration={2}
+        hoverDuration={0.2}
+        size={36}
+        cornerSize={12}
+        thickness={3}
+        padding={6}
+        dotSize={4}
+        cursorColor="#ffffff"
+        cursorColorOnTarget="#ffffff"
+        blendMode="difference"
+        parallaxOn
+        matchRadius
+        showLabel
+        clickEffect
+        hideDefaultCursor
+      />
 
-              <h1 className="font-display text-5xl font-bold uppercase leading-[0.88] tracking-[-0.06em] sm:text-7xl lg:text-[5.5rem]">
-                Zero to{" "}
-                <span className="inline-block border-2 border-[#F3EEDF] bg-[#FF5722] px-3 py-0.5 text-[#11110F] shadow-[6px_6px_0px_#2457FF]">
-                  AI Engineering.
-                </span>
-              </h1>
+      <ScrollProgressRail chapters={PAGE_CHAPTERS} />
 
-              <p className="mt-6 max-w-2xl text-lg font-medium leading-relaxed text-[#F3EEDF]/80">
-                A six-month, screening-based cohort turning CET undergraduates from prompt users into
-                engineers who build, evaluate, and deploy real AI systems.
-              </p>
+      {/* ================= 00 OPENING STAGE (Orange CRTWarp strictly above AI Activators Logo) ================= */}
+      <section
+        id="hero"
+        data-glow-theme="dark"
+        className="relative flex min-h-[78svh] flex-col justify-between overflow-hidden border-b-2 border-[#0B0B09] bg-[#0b0b0c] py-12 text-[#F7F2E8] sm:min-h-[82svh] sm:py-16 lg:py-20"
+      >
+        <div
+          className="pointer-events-none absolute inset-0 z-0"
+          aria-hidden="true"
+        >
+          <CRTWarp
+            color="#FF5A1F"
+            backgroundColor="#0b0b0c"
+            mask="aperture"
+            curvature={0.25}
+            persistence={0.4}
+            lightMode={false}
+            speed={0.5}
+            variation={0}
+            waveAmplitude={0.3}
+            waveFrequency={2.5}
+            levels={3}
+            columns={80}
+            corners={0}
+            scanlineStrength={0.6}
+            scanlineFrequency={200}
+            maskStrength={0.3}
+            bloom={1.5}
+            bloomRadius={1}
+            rgbShift={0.003}
+            noise={0.1}
+            flicker={0.15}
+            interference={0.2}
+            vignette={0.3}
+            brightness={1}
+            intro
+            mouseReact
+            mouseStrength={0.5}
+            changeOnClick
+            dpr={2}
+            paused={false}
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0b0b0c]/75 via-[#0b0b0c]/55 to-[#0b0b0c]/90" />
+        </div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                <Link to="/apply">
-                  <Button
-                    size="lg"
-                    variant="primary"
-                    className="border-[#F3EEDF] shadow-[5px_5px_0px_#F3EEDF]"
-                  >
-                    Apply for Cohort 01
-                    <ArrowUpRight className="h-4 w-4" />
-                  </Button>
-                </Link>
-                <a href="#curriculum">
-                  <Button
-                    size="lg"
-                    variant="secondary"
-                    className="border-[#F3EEDF] shadow-[5px_5px_0px_#FF5722]"
-                  >
-                    Explore Curriculum
-                    <BookOpen className="h-4 w-4" />
-                  </Button>
-                </a>
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F7F2E8]/15 pb-4 font-mono text-[11px] font-bold uppercase tracking-widest text-[#F7F2E8]/80">
+            <span className="border-l-2 border-[#FF5A1F] pl-3">
+              NeuraCET × CGPU Student Wing · CET
+            </span>
+            <span className="text-[#FF5A1F]">{COHORT_CONFIG.batchCode} · Admissions Open</span>
+          </div>
+
+          <div className="my-auto max-w-4xl py-12 sm:py-16">
+            <WarpText
+              as="h1"
+              text={"Zero to\nAI Engineering."}
+              accentPhrase="AI Engineering."
+              color="#F7F2E8"
+              accentColor="#FF5A1F"
+              warpStrength={0.08}
+              warpScale={1.7}
+              speed={0.55}
+              lens="bulge"
+              pointerInfluence={0.42}
+              pointerStrength={0.38}
+              refraction={0.018}
+              chromatic={0.35}
+              idleDrift={0.2}
+              ripple
+              clickRipple
+              intro
+              fontSize={96}
+              fontWeight={800}
+              letterSpacing="-0.055em"
+              lineHeight={0.92}
+              className="min-h-[150px] sm:min-h-[210px]"
+            />
+
+            <p className="mt-7 max-w-xl text-base leading-relaxed text-[#F7F2E8]/80 sm:text-xl">
+              A mentored, build-first AI engineering cohort for{" "}
+              <strong className="font-semibold text-[#F7F2E8]">CET students</strong> — moving
+              from coding basics to evaluated, production systems.
+            </p>
+
+            <div className="mt-9 flex flex-wrap items-center gap-4">
+              <a href="#apply" className="cursor-target" data-cursor-label="Apply">
+                <Button
+                  size="lg"
+                  variant="primary"
+                  className="border-[#F7F2E8] shadow-[4px_4px_0px_#F7F2E8]"
+                >
+                  Apply now
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </a>
+              <a href="#curriculum" className="cursor-target" data-cursor-label="Phases">
                 <Button
                   size="lg"
                   variant="outline"
+                  className="border-[#F7F2E8]/40 bg-transparent text-[#F7F2E8] shadow-none hover:border-[#F7F2E8] hover:bg-[#F7F2E8]/10"
+                >
+                  See curriculum
+                </Button>
+              </a>
+              {ENABLE_PORTALS && (
+                <button
+                  type="button"
+                  data-cursor-label="Portal"
                   onClick={() => openStudentPortal("/student")}
-                  className="border-[#F3EEDF]/50 bg-[#202321] text-[#F3EEDF] shadow-none hover:bg-[#F3EEDF] hover:text-[#11110F]"
+                  className="cursor-target px-2 py-2 font-mono text-xs font-bold uppercase tracking-wider text-[#F7F2E8]/80 underline decoration-[#FF5A1F] decoration-2 underline-offset-4 transition-colors hover:text-[#FF5A1F]"
                 >
-                  Open Portal Demo
-                </Button>
-              </div>
-            </div>
-
-            {/* Clean Cohort Snapshot Card */}
-            <div className="lg:col-span-4">
-              <div className="border-2 border-[#F3EEDF] bg-[#F3EEDF] p-5 text-[#11110F] shadow-[8px_8px_0px_#FF5722]">
-                <div className="flex items-center justify-between border-b border-[#11110F]/25 pb-3 font-mono text-[11px] font-bold uppercase tracking-wider">
-                  <span>{COHORT_CONFIG.batchCode}</span>
-                  <span className="bg-[#2457FF] px-2 py-0.5 text-[#F3EEDF]">Screening Open</span>
-                </div>
-
-                <div className="mt-4 grid grid-cols-2 gap-3">
-                  <div className="border border-[#11110F]/35 bg-[#FAF7EE] p-3">
-                    <div className="font-display text-3xl font-bold leading-none">6 MO</div>
-                    <div className="mt-1 font-mono text-[10px] font-bold uppercase text-[#585850]">
-                      16W + 4W Capstone
-                    </div>
-                  </div>
-                  <div className="border border-[#11110F] bg-[#FF5722] p-3">
-                    <div className="font-display text-3xl font-bold leading-none">35–40</div>
-                    <div className="mt-1 font-mono text-[10px] font-bold uppercase text-[#11110F]">
-                      Cohort Intake
-                    </div>
-                  </div>
-                  <div className="border border-[#11110F] bg-[#2457FF] p-3 text-[#F3EEDF]">
-                    <div className="font-display text-3xl font-bold leading-none">3 HRS</div>
-                    <div className="mt-1 font-mono text-[10px] font-bold uppercase text-[#F3EEDF]/85">
-                      1h Learn + 2h Build
-                    </div>
-                  </div>
-                  <div className="border border-[#11110F]/35 bg-[#D8E0D2] p-3">
-                    <div className="font-display text-3xl font-bold leading-none">8</div>
-                    <div className="mt-1 font-mono text-[10px] font-bold uppercase text-[#2E302C]">
-                      Phases
-                    </div>
-                  </div>
-                </div>
-              </div>
+                  Student Portal →
+                </button>
+              )}
             </div>
           </div>
-        </div>
 
-        <MarqueeBand
-          tone="orange"
-          items={[
-            "LEARN → BUILD → DEPLOY",
-            "NEURACET × CGPU STUDENT WING",
-            "PYTHON · PYTORCH · LLMS · RAG · LANGGRAPH · MCP · FASTAPI · DOCKER",
-            "35–40 COHORT SEATS",
-          ]}
-        />
-      </section>
-
-      {/* 01 ABOUT SECTION — Clean 2-column layout without nested box clutter */}
-      <section id="about" className="bg-dots-cream border-b-2 border-[#11110F] py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            index="01"
-            label="Programme Identity"
-            title="From passive AI users to active AI engineers."
-            accent="ochre"
-          />
-
-          <div className="mt-10 grid items-start gap-8 lg:grid-cols-12">
-            <div className="space-y-4 lg:col-span-6">
-              <p className="text-lg font-medium leading-relaxed text-[#11110F]">
-                {DOCUMENTATION_PHILOSOPHY}
-              </p>
-              <div className="border-l-4 border-[#FF5722] bg-[#FAF7EE] px-4 py-3 text-sm text-[#2E302C]">
-                Open to CET undergraduates across <strong>all engineering branches</strong>. Prior
-                AI/ML experience is <strong>not mandatory</strong> — Week 1 calibrates Python and
-                Git workflows.
-              </div>
-            </div>
-
-            <div className="space-y-2.5 lg:col-span-6">
-              {LEARNING_LEVELS.map((lvl, idx) => (
-                <div
-                  key={lvl.level}
-                  className={cn(
-                    "border border-[#11110F]/35 p-4",
-                    idx === 0
-                      ? "bg-[#E6DCC5]"
-                      : idx === 1
-                      ? "bg-[#B8C9D9]/65"
-                      : "bg-[#D9C6E5]/55"
-                  )}
-                >
-                  <div className="font-mono text-xs font-bold uppercase text-[#11110F]">
-                    {lvl.level}
-                  </div>
-                  <p className="mt-1 text-sm font-bold leading-snug text-[#11110F]">
-                    {lvl.capability}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 02 LEARNING JOURNEY & WEEKLY CADENCE */}
-      <section id="journey" className="bg-dots-beige border-b-2 border-[#11110F] py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            index="02"
-            label="How It Works"
-            title="Learn → Build → Deploy."
-            kicker="Three focused hours per week across four core engineering pillars."
-            accent="blue"
-          />
-
-          {/* 3-Step Methodology */}
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {[
-              {
-                num: "01",
-                verb: "Learn",
-                subtitle: "1 Hour / Week",
-                bg: "bg-[#FAF7EE] text-[#11110F]",
-                icon: Clock,
-                desc: "Conceptual foundations in ML, RAG, and agent loops before framework abstraction.",
-              },
-              {
-                num: "02",
-                verb: "Build",
-                subtitle: "2 Hours / Week",
-                bg: "bg-[#FF5722] text-[#11110F]",
-                icon: Terminal,
-                desc: "Hands-on CET labs shipping tested Python APIs, models, RAG apps, and LangGraph agents.",
-              },
-              {
-                num: "03",
-                verb: "Deploy",
-                subtitle: "2-Week Blocks",
-                bg: "bg-[#303D5B] text-[#F3EEDF]",
-                icon: Calendar,
-                desc: "Evaluate with RAGAS/LangSmith, containerise with Docker, and defend a 4-week capstone.",
-              },
-            ].map((step) => {
-              const Icon = step.icon;
-              return (
-                <div
-                  key={step.num}
-                  className={cn(
-                    "flex flex-col justify-between border-2 border-[#11110F] p-6 shadow-[4px_4px_0px_#11110F]",
-                    step.bg
-                  )}
-                >
-                  <div className="flex items-center justify-between font-mono text-xs font-bold uppercase opacity-85">
-                    <span>
-                      {step.num} · {step.subtitle}
-                    </span>
-                    <Icon className="h-4 w-4" />
-                  </div>
-                  <div className="my-4 font-display text-4xl font-bold uppercase tracking-tight">
-                    {step.verb}
-                  </div>
-                  <p className="text-sm font-medium leading-relaxed opacity-90">{step.desc}</p>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Compact 4-Pillar Row */}
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {COMPETENCY_PILLARS.map((pillar, idx) => {
-              const tones = ["sage", "mist", "clay", "ochre"] as const;
-              return (
-                <Card
-                  key={pillar.id}
-                  shadow="none"
-                  borderWeight="thin"
-                  tone={tones[idx % tones.length]}
-                >
-                  <CardContent className="p-4">
-                    <div className="font-mono text-[10px] font-bold uppercase text-[#2E302C]">
-                      {pillar.roman}
-                    </div>
-                    <h3 className="mt-1 font-display text-base font-bold uppercase leading-tight">
-                      {pillar.title}
-                    </h3>
-                    <ul className="mt-3 space-y-1 border-t border-[#11110F]/20 pt-2.5 text-xs font-medium">
-                      {pillar.competencies.slice(0, 2).map((comp) => (
-                        <li key={comp} className="flex items-center gap-2">
-                          <span className="h-1.5 w-1.5 shrink-0 bg-[#11110F]" />
-                          <span>{comp}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-
-          {/* Clean single-line external platforms bar */}
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border border-[#11110F]/30 bg-[#FAF7EE] px-5 py-3.5">
-            <div className="text-xs font-medium text-[#2E302C]">
-              <span className="mr-2 font-mono font-bold uppercase text-[#2457FF]">
-                Companion Resources:
-              </span>
-              NVIDIA DLI · Harvard CS50 · Stanford CS329Z & CS229 · DeepLearning.AI · Coursera ·
-              Hugging Face
-            </div>
-            <button
-              type="button"
-              onClick={() => openStudentPortal("/student/resources")}
-              className="inline-flex items-center gap-1 font-mono text-xs font-bold uppercase text-[#11110F] underline decoration-2 underline-offset-4 hover:text-[#FF5722]"
+          <div className="flex items-center justify-between border-t border-[#F7F2E8]/15 pt-4 font-mono text-[11px] font-bold uppercase tracking-widest text-[#F7F2E8]/60">
+            <a
+              href="#identity"
+              data-cursor-label="Down"
+              className="cursor-target inline-flex items-center gap-2 transition-colors hover:text-[#FF5A1F]"
             >
-              Browse Library <ArrowRight className="h-3.5 w-3.5" />
-            </button>
+              <span>Scroll to discover</span>
+              <ArrowDown className="h-3.5 w-3.5 animate-bounce text-[#FF5A1F]" />
+            </a>
+            <span className="hidden sm:inline">35–40 Seats · 20 Weeks · Any CET Branch</span>
           </div>
         </div>
       </section>
 
-      {/* 03 CURRICULUM PREVIEW — Clean Tabs: 16-Week Syllabus | 4-Week Capstone | Principles */}
-      <section id="curriculum" className="bg-grid-cream border-b-2 border-[#11110F] py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <SectionHeader
-              index="03"
-              label="Authoritative Syllabus"
-              title="16-Week Curriculum + Capstone."
-              accent="orange"
-            />
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => openStudentPortal("/student/curriculum")}
-            >
-              Full Explorer <ArrowRight className="h-3.5 w-3.5" />
-            </Button>
-          </div>
+      <ScrollKineticBridge text="AI ACTIVATORS · NEURACET × CGPU CET · 20 WEEKS BUILD COHORT · SCREENING OPEN" />
 
-          <Tabs value={curriculumView} onValueChange={setCurriculumView} className="mt-8">
-            <TabsList>
-              <TabsTrigger value="syllabus">Months 1–4 Syllabus</TabsTrigger>
-              <TabsTrigger value="capstone">4-Week Capstone</TabsTrigger>
-              <TabsTrigger value="principles">Design Principles</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="syllabus" className="mt-6 space-y-5">
-              <div className="flex flex-wrap gap-2">
-                {MONTH_TABS.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => setSelectedMonth(m.id)}
-                    className={cn(
-                      "border px-3 py-1.5 font-mono text-xs font-bold uppercase transition-colors",
-                      selectedMonth === m.id
-                        ? "border-[#11110F] bg-[#2457FF] text-[#F3EEDF]"
-                        : "border-[#11110F]/35 bg-[#FAF7EE] text-[#2E302C] hover:bg-[#E6DCC5]"
-                    )}
-                  >
-                    {m.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-2">
-                {previewModules.map((mod) => {
-                  const cardTone = PHASE_SURFACE_TONES[mod.phaseNumber] ?? "beige";
-                  return (
-                    <Card
-                      key={mod.id}
-                      shadow="subtle"
-                      borderWeight="thin"
-                      tone={cardTone}
-                      onClick={() => setActiveModule(mod)}
-                      className="brutal-interactive flex cursor-pointer flex-col justify-between"
-                    >
-                      <CardContent className="p-5">
-                        <div className="flex items-center justify-between gap-2">
-                          <Badge variant="dark">
-                            Week {String(mod.weekNumber).padStart(2, "0")}
-                          </Badge>
-                          <span className="font-mono text-[10px] font-bold uppercase text-[#11110F]/80">
-                            {mod.phaseNumber} · Details ↗
-                          </span>
-                        </div>
-                        <h3 className="mt-3 font-display text-xl font-bold leading-tight text-[#11110F]">
-                          {mod.title}
-                        </h3>
-                        <p className="mt-1.5 line-clamp-1 text-xs text-[#2E302C]">
-                          {mod.specificLearningFocus}
-                        </p>
-                        <TagRow tags={mod.technologies} className="mt-4" />
-                      </CardContent>
-                    </Card>
-                  );
-                })}
-              </div>
-            </TabsContent>
-
-            <TabsContent value="capstone" className="mt-6">
-              <div className="border-2 border-[#11110F] bg-[#303D5B] p-6 text-[#F3EEDF]">
-                <div className="mb-4 font-mono text-xs font-bold uppercase text-[#E6C96C]">
-                  Weeks 17–20 · Independent Real-World Application & Defence
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {CAPSTONE_SCHEDULE.map((item) => (
-                    <div
-                      key={item.weekLabel}
-                      className="border border-[#B8C9D9]/35 bg-[#202321]/70 p-4"
-                    >
-                      <div className="font-mono text-[11px] font-bold uppercase text-[#E6C96C]">
-                        {item.weekLabel}
-                      </div>
-                      <p className="mt-1.5 text-sm font-medium text-[#F3EEDF]">{item.milestone}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </TabsContent>
-
-            <TabsContent value="principles" className="mt-6">
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {DESIGN_PRINCIPLES.slice(0, 4).map((p) => {
-                  const crispTakeaway = p.description.split(". ")[0].replace(/\.$/, "") + ".";
-                  return (
-                    <div key={p.code} className="border border-[#11110F]/35 bg-[#FAF7EE] p-4">
-                      <div className="font-mono text-[11px] font-bold text-[#FF5722]">
-                        PRINCIPLE {p.code}
-                      </div>
-                      <div className="mt-1 font-display text-sm font-bold uppercase">{p.title}</div>
-                      <p className="mt-1.5 text-xs leading-relaxed text-[#585850]">
-                        {crispTakeaway}
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-            </TabsContent>
-          </Tabs>
-
-          <ModuleDetailDialog module={activeModule} onClose={() => setActiveModule(null)} />
-        </div>
-      </section>
-
-      {/* 04 ADMISSIONS & DATES */}
-      <section id="selection" className="border-b-2 border-[#11110F] bg-[#FAF7EE] py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            index="04"
-            label="Admissions & Calendar"
-            title="Selection & Key Dates."
-            kicker="Screening checks clarity and consistency — no prior ML framework knowledge required."
-            accent="blue"
-          />
-
-          <div className="mt-8 grid gap-5 lg:grid-cols-3">
-            {SELECTION_STAGES.map((stage, idx) => (
-              <Card
-                key={stage.step}
-                shadow="none"
-                borderWeight="thin"
-                tone={idx === 0 ? "cream" : idx === 1 ? "beige" : "sage"}
-              >
-                <CardContent className="p-5">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-[#585850]">
-                      STEP {stage.step}
-                    </span>
-                    <Badge variant={idx === 1 ? "orange" : idx === 2 ? "blue" : "default"}>
-                      {stage.badge}
-                    </Badge>
-                  </div>
-                  <h3 className="mt-3 font-display text-xl font-bold uppercase">{stage.title}</h3>
-                  <ul className="mt-4 space-y-2 border-t border-[#11110F]/20 pt-3">
-                    {stage.criteria.map((c) => (
-                      <li key={c} className="flex items-start gap-2 text-xs font-semibold">
-                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2457FF]" />
-                        <span>{c}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-
-          {/* Clean Compact Important Dates Strip */}
-          <div id="dates" className="mt-8 border border-[#11110F]/35 bg-[#F3EEDF]">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#11110F]/20 px-5 py-3">
-              <span className="font-mono text-xs font-bold uppercase text-[#11110F]">
-                Cohort 01 Milestone Calendar
-              </span>
-              <div className="flex gap-2">
-                <Link to="/apply">
-                  <Button size="sm" variant="primary">
-                    Apply Now
-                  </Button>
-                </Link>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => openStudentPortal("/student/screening")}
-                >
-                  Try Screening Demo
-                </Button>
-              </div>
-            </div>
-            <div className="grid divide-y divide-[#11110F]/15 md:grid-cols-5 md:divide-x md:divide-y-0">
-              {COHORT_CONFIG.importantDates.map((item) => (
-                <div
-                  key={item.id}
-                  className={cn("p-4", item.status === "active" && "bg-[#FF5722]/15")}
-                >
-                  <div className="font-mono text-xs font-extrabold uppercase text-[#FF5722]">
-                    {item.date}
-                  </div>
-                  <div className="mt-1 font-display text-sm font-bold uppercase">
-                    {item.label}
-                  </div>
-                  <div className="mt-1 font-mono text-[10px] uppercase text-[#585850]">
-                    {item.status}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 05 FAQ SECTION */}
-      <section
-        id="faq"
-        className="bg-grid-dark border-b-2 border-[#11110F] py-16 text-[#F3EEDF] lg:py-20"
+      {/* ================= 01 SHIFTED AI ACTIVATORS LOGO STAGE (Heavy Breathing Space) ================= */}
+      <ScrollChapter
+        id="identity"
+        theme="light"
+        className="flex min-h-[86svh] items-center bg-[#F3EFE2] py-20 sm:py-28 lg:py-36"
       >
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            index="05"
-            label="FAQ"
-            title="Questions before you apply?"
-            dark
-          />
-
-          <div className="mt-8 space-y-2.5">
-            {LANDING_FAQS.map((faq, idx) => {
-              const isOpen = openFaqId === faq.id;
-              return (
-                <div
-                  key={faq.id}
-                  className={cn(
-                    "border transition-colors",
-                    isOpen
-                      ? "border-[#F3EEDF] bg-[#F3EEDF] text-[#11110F]"
-                      : "border-[#F3EEDF]/25 bg-[#202321] text-[#F3EEDF] hover:bg-[#343B36]/55"
-                  )}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaqId(isOpen ? "" : faq.id)}
-                    aria-expanded={isOpen}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-3.5 text-left"
-                  >
-                    <div className="flex items-center gap-3.5">
-                      <span
-                        className={cn(
-                          "font-mono text-xs font-bold",
-                          isOpen ? "text-[#FF5722]" : "text-[#E6C96C]"
-                        )}
-                      >
-                        0{idx + 1}
-                      </span>
-                      <span className="font-display text-base font-bold uppercase tracking-tight">
-                        {faq.question}
-                      </span>
-                    </div>
-                    <span
-                      className={cn(
-                        "grid h-7 w-7 shrink-0 place-items-center border border-current transition-transform",
-                        isOpen && "rotate-45 border-[#11110F] bg-[#FF5722] text-[#11110F]"
-                      )}
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                    </span>
-                  </button>
-                  {isOpen && (
-                    <div className="border-t border-[#11110F]/20 px-5 py-3.5 pl-12 text-sm leading-relaxed text-[#2E302C]">
-                      {faq.answer}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+        <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#B23C0C]">
+            <span className="inline-flex items-center gap-2.5">
+              <span className="h-2 w-2 bg-[#FF5A1F]" />
+              <span>01 · The Identity</span>
+            </span>
+            <span className="text-[#68645A]">Interactive WebGL Mesh</span>
           </div>
-        </div>
-      </section>
 
-      {/* FOOTER */}
-      <footer className="bg-[#090A09] py-10 text-[#F3EEDF]">
-        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
-          <div>
-            <BrandLockup dark />
-            <p className="mt-2 font-mono text-xs text-[#F3EEDF]/65">
-              NeuraCET × CGPU Student Wing · College of Engineering Trivandrum
+          <div className="mt-6 cursor-target sm:mt-8" data-cursor-label="Drag">
+            <InteractiveAiLogoStage
+              onActivate={(count) => {
+                if (count === 1) {
+                  notify({
+                    title: "AI Activators Signal Active",
+                    description: "Drag or tap across the mark to distort the grid.",
+                    variant: "info",
+                  });
+                }
+              }}
+            />
+          </div>
+
+          <dl className="mt-12 grid grid-cols-2 gap-6 border-t border-[#0B0B09]/20 pt-8 sm:grid-cols-4 sm:gap-8">
+            <div>
+              <dt className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#68645A]">
+                Duration
+              </dt>
+              <dd className="mt-2 font-display text-2xl font-extrabold text-[#0B0B09]">
+                20 Weeks
+                <span className="mt-1 block font-sans text-xs font-medium text-[#4A473F]">
+                  16 guided + 4 capstone
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#68645A]">
+                Cohort Intake
+              </dt>
+              <dd className="mt-2 font-display text-2xl font-extrabold text-[#0B0B09]">
+                35–40 Seats
+                <span className="mt-1 block font-sans text-xs font-medium text-[#4A473F]">
+                  Screening-selected
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#68645A]">
+                Commitment
+              </dt>
+              <dd className="mt-2 font-display text-2xl font-extrabold text-[#0B0B09]">
+                3 Hrs / Wk
+                <span className="mt-1 block font-sans text-xs font-medium text-[#4A473F]">
+                  1h theory + 2h lab
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#B23C0C]">
+                Deadline
+              </dt>
+              <dd className="mt-2 font-display text-2xl font-extrabold text-[#B23C0C]">
+                5 Jan 2027
+                <span className="mt-1 block font-sans text-xs font-medium text-[#4A473F]">
+                  Any CET branch
+                </span>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </ScrollChapter>
+
+      <ScrollKineticBridge dark text="ZERO TO AI ENGINEERING · BUILD SYSTEMS · UNDERSTAND INTERNALS" />
+
+      {/* ================= 02 THE PROGRAMME (Blue FluxLines + Dark Editorial Pillars) ================= */}
+      <ScrollChapter
+        id="programme"
+        theme="dark"
+        className="relative overflow-hidden border-y-2 border-[#0B0B09] bg-[#090A09] py-24 text-[#F7F2E8] sm:py-32 lg:py-40"
+      >
+        <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+          <FluxLines
+            colors={["#233172", "#3b82f6", "#ffffff"]}
+            glow={2}
+            rimWidth={0.2}
+            lineWidth={1}
+            flowDirection="down"
+            mouseInteraction
+            clickSwirl
+            speed={0.5}
+            scale={1.6}
+            turbulence={1}
+            fluidity={0.1}
+            sharpness={2.5}
+            shimmer={1.5}
+            mouseStrength={1}
+            mouseRadius={0.35}
+            intro
+            lightMode={false}
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#090A09]/70 via-[#090A09]/45 to-[#090A09]/75" />
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end lg:mb-20">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#FF5A1F]">
+                <span className="h-2 w-2 bg-[#FF5A1F]" />
+                <span>02 · The Programme</span>
+              </div>
+              <WarpText
+                as="h2"
+                text={"Learn AI\nby building it."}
+                color="#F7F2E8"
+                warpStrength={0.08}
+                warpScale={1.7}
+                speed={0.55}
+                lens="bulge"
+                pointerInfluence={0.42}
+                pointerStrength={0.38}
+                refraction={0.018}
+                chromatic={0.35}
+                idleDrift={0.2}
+                ripple
+                clickRipple
+                intro
+                fontSize={68}
+                fontWeight={800}
+                letterSpacing="-0.045em"
+                lineHeight={0.94}
+                className="mt-4 min-h-[115px] sm:min-h-[145px]"
+              />
+            </div>
+            <p className="max-w-md text-base leading-relaxed text-[#F7F2E8]/70">
+              Using an AI tool and engineering one are fundamentally different disciplines. Hover or
+              tap each commitment below to explore how the studio runs.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 font-mono text-xs">
-            <Link to="/apply" className="hover:text-[#FF5722]">
-              Apply
+          <ReactivePillarExplorer />
+        </div>
+      </ScrollChapter>
+
+      <ScrollKineticBridge dark text="EIGHT PHASES · PYTORCH · RAG · AI AGENTS · EVALUATION · FASTAPI DEPLOYMENT" />
+
+      {/* ================= 03 CURRICULUM (Scanner Backdrop + Scroll-Driven 8 Phases) ================= */}
+      <section
+        id="curriculum"
+        data-glow-theme="dark"
+        className="relative overflow-x-clip border-b border-[#F7F2E8]/15 bg-[#090A09] py-20 text-[#F7F2E8] sm:py-28 lg:py-32"
+      >
+        {/* Viewport-pinned Scanner stays crisp while scrolling through 340vh phase track */}
+        <div
+          className="pointer-events-none absolute inset-0 z-0"
+          aria-hidden="true"
+        >
+          <div className="sticky top-0 h-screen w-full overflow-hidden">
+            <Scanner
+              color1="#5227FF"
+              color2="#FF9FFC"
+              color3="#FFFFFF"
+              speed={0.5}
+              sweepSpeed={0.25}
+              sweepWidth={1.6}
+              trail={0.5}
+              ripple={0.22}
+              bandDensity={11}
+              glow={0.6}
+              scanDirection="vertical"
+              colorSpread={0.7}
+              scanline
+              scanlineIntensity={0.5}
+              mouseInteraction
+              clickEffect="ping"
+              reverse={false}
+              scale={1.5}
+              frequency={2}
+              lineWidth={1.2}
+              brightness={1}
+              vignette={0.3}
+              grain
+              grainIntensity={0.04}
+              opacity={1}
+              mouseMode="repel"
+              mouseRadius={0.5}
+              mouseStrength={0.7}
+              intro
+              lightMode={false}
+            />
+            <div className="absolute inset-0 bg-[#090A09]/55" />
+          </div>
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end lg:mb-12">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#FF9FFC]">
+                <span className="h-2 w-2 bg-[#FF9FFC]" />
+                <span>03 · Curriculum</span>
+              </div>
+              <WarpText
+                as="h2"
+                text={"Eight phases,\none clear path."}
+                color="#F7F2E8"
+                warpStrength={0.08}
+                warpScale={1.7}
+                speed={0.55}
+                lens="bulge"
+                pointerInfluence={0.42}
+                pointerStrength={0.38}
+                refraction={0.018}
+                chromatic={0.35}
+                idleDrift={0.2}
+                ripple
+                clickRipple
+                intro
+                fontSize={68}
+                fontWeight={800}
+                letterSpacing="-0.045em"
+                lineHeight={0.94}
+                className="mt-4 min-h-[115px] sm:min-h-[145px]"
+              />
+            </div>
+            <p className="max-w-sm text-sm leading-relaxed text-[#F7F2E8]/75 sm:text-base">
+              Keep scrolling to step through all eight phases, from engineering foundations to system design.
+            </p>
+          </div>
+
+          <InteractiveCurriculumStage
+            dark
+            phases={PHASES_OVERVIEW}
+            onInspectModule={(mod) => setActiveModule(mod)}
+            onOpenExplorer={
+              ENABLE_PORTALS ? () => openStudentPortal("/student/curriculum") : undefined
+            }
+          />
+
+          {/* Quiet Editorial Capstone Row */}
+          <div
+            id="capstone-summary"
+            className="mt-16 flex flex-col justify-between gap-6 border-t-2 border-[#F7F2E8]/25 pt-8 md:flex-row md:items-end"
+          >
+            <div>
+              <div className="font-mono text-xs font-bold uppercase tracking-widest text-[#FF9FFC]">
+                Independent Capstone · Weeks 17–20
+              </div>
+              <h3 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-[#F7F2E8] sm:text-3xl">
+                Build, evaluate, and defend your own AI system.
+              </h3>
+            </div>
+            <div className="font-mono text-xs font-bold uppercase tracking-widest text-[#F7F2E8]/65">
+              Final 4 Weeks · Demo Day
+            </div>
+          </div>
+
+          <ModuleDetailDialog module={activeModule} onClose={() => setActiveModule(null)} />
+
+          <Dialog
+            open={Boolean(activeProject)}
+            onClose={() => setActiveProject(null)}
+            title={activeProject?.title ?? ""}
+            subtitle={
+              activeProject ? `${activeProject.category} · ${activeProject.phaseTag}` : undefined
+            }
+          >
+            {activeProject && (
+              <div className="space-y-4">
+                <div className="font-mono text-xs font-bold uppercase text-[#2457FF]">
+                  {activeProject.tagline}
+                </div>
+                <p className="text-sm leading-relaxed text-[#2E302C]">
+                  {activeProject.description}
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {activeProject.techStack.map((t) => (
+                    <Badge key={t} variant="beige">
+                      {t}
+                    </Badge>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-3 border-t border-[#11110F]/20 pt-4">
+                  <a href={activeProject.githubUrl} target="_blank" rel="noreferrer">
+                    <Button variant="dark" size="sm">
+                      <FolderGit2 className="h-4 w-4" />
+                      GitHub Repo
+                    </Button>
+                  </a>
+                  {activeProject.demoUrl && (
+                    <a href={activeProject.demoUrl} target="_blank" rel="noreferrer">
+                      <Button variant="primary" size="sm">
+                        Live Demo <ExternalLink className="h-4 w-4" />
+                      </Button>
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
+          </Dialog>
+        </div>
+      </section>
+
+      <ScrollKineticBridge dark text="OPEN TO ALL CET BRANCHES · NO PRIOR AI REQUIRED · MERIT SCREENING" />
+
+      {/* ================= 04 SELECTION TIMELINE (Scanner Backdrop) ================= */}
+      <ScrollChapter
+        id="selection"
+        theme="dark"
+        className="relative overflow-hidden bg-[#090A09] py-24 text-[#F7F2E8] sm:py-32 lg:py-40"
+      >
+        <div
+          className="pointer-events-none absolute inset-0 z-0"
+          aria-hidden="true"
+        >
+          <Scanner
+            color1="#5227FF"
+            color2="#FF9FFC"
+            color3="#FFFFFF"
+            speed={0.5}
+            sweepSpeed={0.25}
+            sweepWidth={1.6}
+            trail={0.5}
+            ripple={0.22}
+            bandDensity={11}
+            glow={0.6}
+            scanDirection="vertical"
+            colorSpread={0.7}
+            scanline
+            scanlineIntensity={0.5}
+            mouseInteraction
+            clickEffect="ping"
+            reverse={false}
+            scale={1.5}
+            frequency={2}
+            lineWidth={1.2}
+            brightness={1}
+            vignette={0.3}
+            grain
+            grainIntensity={0.04}
+            opacity={1}
+            mouseMode="repel"
+            mouseRadius={0.5}
+            mouseStrength={0.7}
+            intro
+            lightMode={false}
+          />
+          <div className="absolute inset-0 bg-[#090A09]/60" />
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#FF9FFC]">
+              <span className="h-2 w-2 bg-[#FF9FFC]" />
+              <span>04 · Selection</span>
+            </div>
+            <WarpText
+              as="h2"
+              text="How to get in."
+              color="#F7F2E8"
+              warpStrength={0.08}
+              warpScale={1.7}
+              speed={0.55}
+              lens="bulge"
+              pointerInfluence={0.42}
+              pointerStrength={0.38}
+              refraction={0.018}
+              chromatic={0.35}
+              idleDrift={0.2}
+              ripple
+              clickRipple
+              intro
+              fontSize={68}
+              fontWeight={800}
+              letterSpacing="-0.045em"
+              lineHeight={0.95}
+              className="mt-4 min-h-[72px] sm:min-h-[84px]"
+            />
+            <p className="mt-4 text-base text-[#F7F2E8]/75 sm:text-lg">
+              We select for curiosity and clear thinking, not prior credentials.
+            </p>
+          </div>
+
+          <ol className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {SELECTION_TIMELINE.map((step, idx) => (
+              <Reveal key={step.num} delayMs={idx * 70}>
+                <li
+                  className={cn(
+                    "h-full bg-[#111215]/85 p-7 backdrop-blur-sm",
+                    step.current
+                      ? "border-2 border-[#FF5A1F] shadow-[6px_6px_0px_#5227FF]"
+                      : "border border-[#F7F2E8]/20"
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={cn(
+                        "grid h-8 w-8 place-items-center border-[1.5px] font-mono text-xs font-bold",
+                        step.current
+                          ? "border-[#FF5A1F] bg-[#FF5A1F] text-[#0B0B09]"
+                          : "border-[#F7F2E8]/35 text-[#F7F2E8]"
+                      )}
+                    >
+                      {step.num}
+                    </span>
+                    {step.tag && (
+                      <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#FF9FFC]">
+                        {step.tag}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-5 font-mono text-xs font-bold text-[#F7F2E8]/60">
+                    {step.date}
+                  </div>
+                  <h3 className="mt-1.5 font-display text-2xl font-extrabold text-[#F7F2E8]">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#F7F2E8]/75">
+                    {step.desc}
+                  </p>
+                </li>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
+      </ScrollChapter>
+
+      <ScrollKineticBridge dark text="DEADLINE 5 JAN 2027 · SCREENING TEST 10–12 JAN · KICKOFF 20 JAN" />
+
+      {/* ================= 05 FAQ (DotGrid Interactive Backdrop) ================= */}
+      <section
+        id="faq"
+        data-glow-theme="dark"
+        className="relative overflow-x-clip bg-[#0B0A0F] py-24 text-[#F7F2E8] sm:py-32 lg:py-40"
+      >
+        <div
+          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+          aria-hidden="true"
+        >
+          <DotGrid
+            baseColor="#3a3446"
+            activeColor="#ffffff"
+            shape="circle"
+            dotSize={5}
+            gap={18}
+            proximity={140}
+            strength={1}
+            bounce={0.6}
+            tension={0.4}
+            returnDuration={0.8}
+            shockRadius={320}
+            shockStrength={5}
+            swell={0.8}
+            stretch={0.5}
+            glow={0.5}
+            fade={0}
+            intro
+            opacity={1}
+            mouseInteraction
+            clickShock
+          />
+          <div className="absolute inset-0 bg-[#0B0A0F]/45" />
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-5 lg:sticky lg:top-24 lg:self-start">
+              <div className="inline-flex items-center gap-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#FF5A1F]">
+                <span className="h-2 w-2 bg-[#FF5A1F]" />
+                <span>05 · FAQ</span>
+              </div>
+              <WarpText
+                as="h2"
+                text={"Common\nquestions."}
+                color="#F7F2E8"
+                warpStrength={0.08}
+                warpScale={1.7}
+                speed={0.55}
+                lens="bulge"
+                pointerInfluence={0.42}
+                pointerStrength={0.38}
+                refraction={0.018}
+                chromatic={0.35}
+                idleDrift={0.2}
+                ripple
+                clickRipple
+                intro
+                fontSize={64}
+                fontWeight={800}
+                letterSpacing="-0.045em"
+                lineHeight={0.94}
+                className="mt-4 min-h-[115px] sm:min-h-[135px]"
+              />
+              <p className="mt-4 text-base text-[#F7F2E8]/75">
+                Still unsure? Write to{" "}
+                <a
+                  href="mailto:neuracet@cet.ac.in"
+                  className="text-[#FF5A1F] underline decoration-1 underline-offset-4 hover:text-[#F7F2E8]"
+                >
+                  neuracet@cet.ac.in
+                </a>
+                .
+              </p>
+            </div>
+
+            <div className="border-t-[1.5px] border-[#F7F2E8]/30 lg:col-span-7">
+              {LANDING_FAQS.map((faq) => {
+                const isOpen = openFaqId === faq.id;
+                return (
+                  <div key={faq.id} className="border-b border-[#F7F2E8]/15">
+                    <button
+                      type="button"
+                      data-cursor-label="Toggle"
+                      onClick={() => setOpenFaqId(isOpen ? "" : faq.id)}
+                      aria-expanded={isOpen}
+                      className="cursor-target flex w-full items-center justify-between gap-4 py-5 text-left font-display text-lg font-bold tracking-tight text-[#F7F2E8] transition-colors hover:text-[#FF5A1F]"
+                    >
+                      <span>{faq.question}</span>
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "relative h-7 w-7 shrink-0 border-[1.5px] transition-transform duration-200",
+                          isOpen
+                            ? "rotate-45 border-[#FF5A1F] bg-[#FF5A1F]"
+                            : "border-[#F7F2E8]/35 bg-[#16151C]"
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "absolute left-1/2 top-1/2 h-[2px] w-3 -translate-x-1/2 -translate-y-1/2",
+                            isOpen ? "bg-[#0B0B09]" : "bg-[#F7F2E8]"
+                          )}
+                        />
+                        <span
+                          className={cn(
+                            "absolute left-1/2 top-1/2 h-3 w-[2px] -translate-x-1/2 -translate-y-1/2",
+                            isOpen ? "bg-[#0B0B09]" : "bg-[#F7F2E8]"
+                          )}
+                        />
+                      </span>
+                    </button>
+                    <div
+                      className={cn(
+                        "grid transition-all duration-200 ease-out",
+                        isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                      )}
+                    >
+                      <div className="overflow-hidden">
+                        <p className="pb-5 pr-8 text-base leading-relaxed text-[#F7F2E8]/75">
+                          {faq.answer}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <ScrollKineticBridge dark text="35–40 SEATS · MENTOR REVIEWED · BUILD & DEPLOY · DEMO DAY" />
+
+      {/* ================= 06 BUILT-IN APPLICATION FORM (#apply + Prism Backdrop) ================= */}
+      <ScrollChapter
+        id="apply"
+        theme="dark"
+        className="relative overflow-hidden bg-[#0B0B09] py-24 text-[#F7F2E8] sm:py-32 lg:py-40"
+      >
+        <div
+          className="pointer-events-none absolute inset-0 z-0"
+          aria-hidden="true"
+        >
+          <Prism
+            animationType="rotate"
+            timeScale={0.5}
+            height={3.5}
+            baseWidth={5.5}
+            scale={3.6}
+            hueShift={0}
+            colorFrequency={1}
+            glow={1}
+            colors={[]}
+            saturation={1.5}
+            noise={0}
+            interactive
+            hoverStrength={2}
+            inertia={0.05}
+            intro
+            resolution={0.5}
+            lightMode={false}
+          />
+          <div className="absolute inset-0 bg-[#0B0B09]/45" />
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-start gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <div className="inline-flex items-center gap-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#FF5A1F]">
+                <span className="h-2 w-2 bg-[#FF5A1F]" />
+                <span>06 · Apply</span>
+              </div>
+              <WarpText
+                as="h2"
+                text={"Apply to\nAI Activators."}
+                accentPhrase="AI Activators."
+                color="#F7F2E8"
+                accentColor="#FF5A1F"
+                warpStrength={0.08}
+                warpScale={1.7}
+                speed={0.55}
+                lens="bulge"
+                pointerInfluence={0.42}
+                pointerStrength={0.38}
+                refraction={0.018}
+                chromatic={0.35}
+                idleDrift={0.2}
+                ripple
+                clickRipple
+                intro
+                fontSize={62}
+                fontWeight={800}
+                letterSpacing="-0.045em"
+                lineHeight={0.94}
+                className="mt-4 min-h-[115px] sm:min-h-[138px]"
+              />
+              <p className="mt-3 text-base leading-relaxed text-[#F7F2E8]/75">
+                One short form. Screening test details will be sent to your email and WhatsApp
+                before 10 Jan 2027.
+              </p>
+
+              <ul className="mt-7 space-y-2.5 border-t border-[#F7F2E8]/20 pt-5 font-mono text-xs text-[#F7F2E8]/75">
+                {[
+                  "OPEN TO ALL CET UNDERGRADUATE BRANCHES",
+                  "NO GITHUB PORTFOLIO REQUIRED",
+                  "FREE TO APPLY",
+                ].map((bullet) => (
+                  <li key={bullet} className="flex items-center gap-2.5">
+                    <span className="h-1.5 w-1.5 shrink-0 bg-[#FF5A1F]" />
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div
+              ref={dropdownContainerRef}
+              className="border-2 border-[#F7F2E8] bg-[#F3EFE2] p-6 text-[#0B0B09] shadow-[7px_7px_0px_#FF5A1F] sm:p-9 lg:col-span-7"
+            >
+              {submittedRef ? (
+                <div role="status" aria-live="polite" className="space-y-4">
+                  <div className="grid h-12 w-12 place-items-center border-2 border-[#0B0B09] bg-[#E3F4EA] text-[#146C43]">
+                    <Check className="h-6 w-6" />
+                  </div>
+                  <h3 className="font-display text-3xl font-extrabold">Application received.</h3>
+                  <p className="text-[#4A473F]">
+                    Thanks, <strong>{form.fullName.trim().split(/\s+/)[0]}</strong>. Your
+                    registration for AI Activators{" "}
+                    {isSupabaseConfigured
+                      ? "has been saved to our database."
+                      : "has been recorded."}
+                  </p>
+                  <div className="border border-[#0B0B09]/20 bg-[#FBF9F3] p-4 text-sm">
+                    <strong className="block font-display text-base">What happens next</strong>
+                    Screening test details will reach {form.email} before 10–12 Jan 2027.
+                  </div>
+                  <div className="font-mono text-xs font-bold text-[#68645A]">
+                    Reference: {submittedRef}
+                  </div>
+                  <div className="flex flex-wrap gap-3 pt-2">
+                    {ENABLE_PORTALS && (
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => openStudentPortal("/student/screening")}
+                      >
+                        Try Screening Demo →
+                      </Button>
+                    )}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setSubmittedRef(null);
+                        setSubmitState("idle");
+                      }}
+                    >
+                      Submit Another
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={(e) => void handleFormSubmit(e)} noValidate>
+                  <div>
+                    <div className="font-mono text-xs font-bold uppercase tracking-wider text-[#68645A]">
+                      01 · About You
+                    </div>
+                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                      <div className="sm:col-span-2">
+                        <label
+                          htmlFor="apply-fullName"
+                          className="mb-1.5 block text-sm font-semibold"
+                        >
+                          Full name
+                        </label>
+                        <input
+                          id="apply-fullName"
+                          type="text"
+                          value={form.fullName}
+                          onChange={(e) => handleFieldChange("fullName", e.target.value)}
+                          onBlur={() =>
+                            setErrors((p) => ({
+                              ...p,
+                              fullName: validateField("fullName"),
+                            }))
+                          }
+                          className="h-11 w-full border-[1.5px] border-[#0B0B09]/30 bg-[#FBF9F3] px-3 text-base focus:border-[#0B0B09] focus:shadow-[3px_3px_0px_#FF5A1F] focus:outline-none"
+                        />
+                        {errors.fullName && (
+                          <p className="mt-1 font-mono text-xs font-semibold text-[#B42318]">
+                            {errors.fullName}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="apply-email"
+                          className="mb-1.5 block text-sm font-semibold"
+                        >
+                          Email
+                        </label>
+                        <input
+                          id="apply-email"
+                          type="email"
+                          placeholder="name@cet.ac.in"
+                          value={form.email}
+                          onChange={(e) => handleFieldChange("email", e.target.value)}
+                          onBlur={() =>
+                            setErrors((p) => ({ ...p, email: validateField("email") }))
+                          }
+                          className="h-11 w-full border-[1.5px] border-[#0B0B09]/30 bg-[#FBF9F3] px-3 text-base focus:border-[#0B0B09] focus:shadow-[3px_3px_0px_#FF5A1F] focus:outline-none"
+                        />
+                        {errors.email && (
+                          <p className="mt-1 font-mono text-xs font-semibold text-[#B42318]">
+                            {errors.email}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="apply-phone"
+                          className="mb-1.5 block text-sm font-semibold"
+                        >
+                          WhatsApp number
+                        </label>
+                        <input
+                          id="apply-phone"
+                          type="tel"
+                          placeholder="+91 98470 00000"
+                          value={form.phone}
+                          onChange={(e) => handleFieldChange("phone", e.target.value)}
+                          onBlur={() =>
+                            setErrors((p) => ({ ...p, phone: validateField("phone") }))
+                          }
+                          className="h-11 w-full border-[1.5px] border-[#0B0B09]/30 bg-[#FBF9F3] px-3 text-base focus:border-[#0B0B09] focus:shadow-[3px_3px_0px_#FF5A1F] focus:outline-none"
+                        />
+                        {errors.phone && (
+                          <p className="mt-1 font-mono text-xs font-semibold text-[#B42318]">
+                            {errors.phone}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Custom Square Dropdown: Branch */}
+                      <div className="relative">
+                        <span className="mb-1.5 block text-sm font-semibold">Branch</span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setOpenDropdown((d) => (d === "department" ? null : "department"));
+                          }}
+                          aria-expanded={openDropdown === "department"}
+                          className={cn(
+                            "flex h-11 w-full items-center justify-between border-[1.5px] border-[#0B0B09]/30 bg-[#FBF9F3] px-3 text-left text-sm",
+                            !form.department && "text-[#8F8A7E]",
+                            openDropdown === "department" &&
+                              "border-[#0B0B09] shadow-[3px_3px_0px_#FF5A1F]"
+                          )}
+                        >
+                          <span className="truncate">{form.department || "Select branch"}</span>
+                          <ChevronDown
+                            className={cn(
+                              "h-4 w-4 shrink-0 transition-transform",
+                              openDropdown === "department" && "rotate-180"
+                            )}
+                          />
+                        </button>
+                        {openDropdown === "department" && (
+                          <div className="absolute left-0 right-0 top-[calc(100%+4px)] z-40 max-h-56 overflow-y-auto border-2 border-[#0B0B09] bg-[#FBF9F3] shadow-[4px_4px_0px_#0B0B09]">
+                            {BRANCHES.map((branch) => (
+                              <button
+                                key={branch}
+                                type="button"
+                                onClick={() => {
+                                  handleFieldChange("department", branch);
+                                  setOpenDropdown(null);
+                                }}
+                                className={cn(
+                                  "flex w-full items-center justify-between border-b border-[#0B0B09]/10 px-3 py-2.5 text-left text-sm last:border-b-0 hover:bg-[#E8E2D2]",
+                                  form.department === branch && "bg-[#FDE4D8] font-semibold"
+                                )}
+                              >
+                                <span>{branch}</span>
+                                {form.department === branch && <Check className="h-3.5 w-3.5" />}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                        {errors.department && (
+                          <p className="mt-1 font-mono text-xs font-semibold text-[#B42318]">
+                            {errors.department}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Custom Square Dropdown: Semester */}
+                      <div className="relative">
+                        <span className="mb-1.5 block text-sm font-semibold">
+                          Current semester
+                        </span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setOpenDropdown((d) => (d === "semester" ? null : "semester"));
+                          }}
+                          aria-expanded={openDropdown === "semester"}
+                          className={cn(
+                            "flex h-11 w-full items-center justify-between border-[1.5px] border-[#0B0B09]/30 bg-[#FBF9F3] px-3 text-left text-sm",
+                            !form.semester && "text-[#8F8A7E]",
+                            openDropdown === "semester" &&
+                              "border-[#0B0B09] shadow-[3px_3px_0px_#FF5A1F]"
+                          )}
+                        >
+                          <span>{form.semester || "Select semester"}</span>
+                          <ChevronDown
+                            className={cn(
+                              "h-4 w-4 shrink-0 transition-transform",
+                              openDropdown === "semester" && "rotate-180"
+                            )}
+                          />
+                        </button>
+                        {openDropdown === "semester" && (
+                          <div className="absolute left-0 right-0 top-[calc(100%+4px)] z-40 max-h-56 overflow-y-auto border-2 border-[#0B0B09] bg-[#FBF9F3] shadow-[4px_4px_0px_#0B0B09]">
+                            {SEMESTERS.map((sem) => (
+                              <button
+                                key={sem}
+                                type="button"
+                                onClick={() => {
+                                  handleFieldChange("semester", sem);
+                                  setOpenDropdown(null);
+                                }}
+                                className={cn(
+                                  "flex w-full items-center justify-between border-b border-[#0B0B09]/10 px-3 py-2.5 text-left text-sm last:border-b-0 hover:bg-[#E8E2D2]",
+                                  form.semester === sem && "bg-[#FDE4D8] font-semibold"
+                                )}
+                              >
+                                <span>{sem}</span>
+                                {form.semester === sem && <Check className="h-3.5 w-3.5" />}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                        {errors.semester && (
+                          <p className="mt-1 font-mono text-xs font-semibold text-[#B42318]">
+                            {errors.semester}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-7 border-t border-[#0B0B09]/15 pt-6">
+                    <div className="font-mono text-xs font-bold uppercase tracking-wider text-[#68645A]">
+                      02 · Background
+                    </div>
+                    <div className="mt-4 space-y-4">
+                      <div>
+                        <label
+                          htmlFor="apply-motivation"
+                          className="mb-1.5 block text-sm font-semibold"
+                        >
+                          Why do you want to join?
+                        </label>
+                        <textarea
+                          id="apply-motivation"
+                          value={form.motivation}
+                          onChange={(e) => handleFieldChange("motivation", e.target.value)}
+                          onBlur={() =>
+                            setErrors((p) => ({
+                              ...p,
+                              motivation: validateField("motivation"),
+                            }))
+                          }
+                          className="min-h-[104px] w-full border-[1.5px] border-[#0B0B09]/30 bg-[#FBF9F3] p-3 text-base focus:border-[#0B0B09] focus:shadow-[3px_3px_0px_#FF5A1F] focus:outline-none"
+                        />
+                        <span className="mt-1 block text-xs text-[#68645A]">
+                          Two or three sentences on what you want to build or learn.
+                        </span>
+                        {errors.motivation && (
+                          <p className="mt-1 font-mono text-xs font-semibold text-[#B42318]">
+                            {errors.motivation}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="apply-exp"
+                          className="mb-1.5 block text-sm font-semibold"
+                        >
+                          Coding experience{" "}
+                          <span className="font-normal text-[#68645A]">(optional)</span>
+                        </label>
+                        <textarea
+                          id="apply-exp"
+                          placeholder='Courses, projects, or languages you have tried. "Complete beginner" is completely fine.'
+                          value={form.experience}
+                          onChange={(e) => handleFieldChange("experience", e.target.value)}
+                          className="min-h-[84px] w-full border-[1.5px] border-[#0B0B09]/30 bg-[#FBF9F3] p-3 text-base focus:border-[#0B0B09] focus:shadow-[3px_3px_0px_#FF5A1F] focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="apply-github"
+                          className="mb-1.5 block text-sm font-semibold"
+                        >
+                          GitHub profile{" "}
+                          <span className="font-normal text-[#68645A]">(optional)</span>
+                        </label>
+                        <input
+                          id="apply-github"
+                          type="url"
+                          placeholder="https://github.com/username"
+                          value={form.github}
+                          onChange={(e) => handleFieldChange("github", e.target.value)}
+                          onBlur={() =>
+                            setErrors((p) => ({ ...p, github: validateField("github") }))
+                          }
+                          className="h-11 w-full border-[1.5px] border-[#0B0B09]/30 bg-[#FBF9F3] px-3 text-base focus:border-[#0B0B09] focus:shadow-[3px_3px_0px_#FF5A1F] focus:outline-none"
+                        />
+                        {errors.github && (
+                          <p className="mt-1 font-mono text-xs font-semibold text-[#B42318]">
+                            {errors.github}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Animated Checkmark Draw */}
+                    <label className="mt-5 flex cursor-pointer items-start gap-3 border-[1.5px] border-[#0B0B09]/20 bg-[#FBF9F3] p-3.5 text-sm hover:border-[#0B0B09]/50">
+                      <input
+                        type="checkbox"
+                        checked={form.commit}
+                        onChange={(e) => handleFieldChange("commit", e.target.checked)}
+                        className="sr-only"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "mt-0.5 grid h-5 w-5 shrink-0 place-items-center border-2 border-[#0B0B09] transition-colors",
+                          form.commit ? "bg-[#FF5A1F]" : "bg-[#F3EFE2]"
+                        )}
+                      >
+                        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                          <path
+                            d="M3 8.5L6.5 12L13 4.5"
+                            stroke="#0B0B09"
+                            strokeWidth="2.5"
+                            strokeLinecap="square"
+                            style={{
+                              strokeDasharray: 24,
+                              strokeDashoffset: form.commit ? 0 : 24,
+                              transition: "stroke-dashoffset 220ms cubic-bezier(0.22, 1, 0.36, 1)",
+                            }}
+                          />
+                        </svg>
+                      </span>
+                      <span>
+                        I can commit to weekly sessions and projects for the full 20 weeks.
+                      </span>
+                    </label>
+                    {errors.commit && (
+                      <p className="mt-1.5 font-mono text-xs font-semibold text-[#B42318]">
+                        {errors.commit}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Button-to-Progress Morph */}
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+                    <button
+                      type="submit"
+                      disabled={submitState === "loading"}
+                      data-cursor="OPEN"
+                      className={cn(
+                        "relative inline-flex min-h-[48px] items-center justify-center gap-2.5 border-2 border-[#0B0B09] px-6 font-mono text-xs font-bold uppercase tracking-wider shadow-[4px_4px_0px_#0B0B09] transition-all",
+                        submitState === "done"
+                          ? "bg-[#146C43] text-white"
+                          : "bg-[#FF5A1F] text-[#0B0B09] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#E64B12] hover:shadow-[6px_6px_0px_#0B0B09]"
+                      )}
+                    >
+                      <span>
+                        {submitState === "loading"
+                          ? "Submitting..."
+                          : submitState === "done"
+                          ? "Recorded ✓"
+                          : "Submit application"}
+                      </span>
+                      {submitState === "idle" && <ArrowRight className="h-4 w-4" />}
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-0 left-0 h-[3px] bg-[#0B0B09] transition-all duration-300"
+                        style={{
+                          width:
+                            submitState === "loading"
+                              ? "80%"
+                              : submitState === "done"
+                              ? "100%"
+                              : "0%",
+                        }}
+                      />
+                    </button>
+                    <span className="text-xs text-[#68645A]">
+                      Used only for AI Activators selection.
+                    </span>
+                  </div>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      </ScrollChapter>
+
+      {/* ================= FOOTER ================= */}
+      <footer
+        data-glow-theme="dark"
+        className="border-t border-[#F7F2E8]/15 bg-[#0B0B09] py-12 text-[#F7F2E8]/75"
+      >
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
+          <div>
+            <div className="font-display text-lg font-extrabold text-[#F7F2E8]">
+              AI Activators
+            </div>
+            <p className="mt-1 text-sm">
+              Run by NeuraCET, the Applied AI club of College of Engineering Trivandrum, together
+              with CGPU Student Wing.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 font-mono text-xs">
+            <Link to="/apply" className="hover:text-[#F7F2E8]">
+              Full Apply Page
             </Link>
-            <span className="text-[#F3EEDF]/30">·</span>
-            <button
-              type="button"
-              onClick={() => openStudentPortal("/student")}
-              className="hover:text-[#FF5722]"
-            >
-              Student Portal
-            </button>
-            <span className="text-[#F3EEDF]/30">·</span>
-            <button
-              type="button"
-              onClick={() => {
-                setRole("admin");
-                navigate("/admin");
-              }}
-              className="hover:text-[#B8C9D9]"
-            >
-              Coordinator
-            </button>
-            <span className="text-[#F3EEDF]/30">·</span>
+            {ENABLE_PORTALS && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => openStudentPortal("/student")}
+                  className="hover:text-[#FF5A1F]"
+                >
+                  Student Portal
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRole("admin");
+                    navigate("/admin");
+                  }}
+                  className="hover:text-[#FF5A1F]"
+                >
+                  Coordinator
+                </button>
+              </>
+            )}
             <a
-              href="https://github.com/NeuraCET/"
+              href="https://neuracet.github.io/"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 hover:text-[#FF5722]"
+              className="inline-flex items-center gap-1 hover:text-[#F7F2E8]"
+            >
+              <Rocket className="h-3.5 w-3.5" /> NeuraCET
+            </a>
+            <a
+              href="https://github.com/NeuraCET"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 hover:text-[#F7F2E8]"
             >
               <Github className="h-3.5 w-3.5" /> GitHub
             </a>
@@ -668,25 +1586,20 @@ export function LandingPage() {
               href="https://www.linkedin.com/in/neuracet/"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 hover:text-[#B8C9D9]"
+              className="inline-flex items-center gap-1 hover:text-[#F7F2E8]"
             >
               <Linkedin className="h-3.5 w-3.5" /> LinkedIn
             </a>
             <a
-              href="https://neruacet.github.io"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 hover:text-[#FF5722]"
-            >
-              <Rocket className="h-3.5 w-3.5" /> NeuraCET
-            </a>
-            <a
               href="mailto:neuracet@cet.ac.in"
-              className="inline-flex items-center gap-1 hover:text-[#B8C9D9]"
+              className="inline-flex items-center gap-1 hover:text-[#F7F2E8]"
             >
-              <Mail className="h-3.5 w-3.5" /> Contact
+              <Mail className="h-3.5 w-3.5" /> Email
             </a>
           </div>
+        </div>
+        <div className="mx-auto mt-8 max-w-7xl border-t border-[#F7F2E8]/15 px-4 pt-5 font-mono text-xs sm:px-6 lg:px-8">
+          © 2026 NeuraCET × CGPU Student Wing · CET, Thiruvananthapuram
         </div>
       </footer>
     </div>

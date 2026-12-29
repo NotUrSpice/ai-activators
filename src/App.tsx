@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { BrowserRouter, useLocation } from "react-router-dom";
+import { CurtainPreloader } from "@/components/common/CurtainPreloader";
 import { ToastViewport } from "@/components/ui/toast";
 import { AppProvider } from "@/context/AppContext";
 import { AppRoutes } from "@/routes/AppRoutes";
@@ -19,6 +20,7 @@ function ScrollToTop() {
 export function App() {
   return (
     <AppProvider>
+      <CurtainPreloader />
       <BrowserRouter>
         <ScrollToTop />
         <AppRoutes />

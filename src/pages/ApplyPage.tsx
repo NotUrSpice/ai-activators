@@ -15,9 +15,12 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { useApp } from "@/context/AppContext";
+import { isSupabaseConfigured } from "@/lib/supabase";
 import { applicationService } from "@/services/applicationService";
 import type { Application } from "@/types";
 import { cn } from "@/utils/cn";
+
+const ENABLE_PORTALS = import.meta.env.VITE_ENABLE_PORTALS === "true";
 
 const STEPS = [
   { id: 1, title: "Personal & Academic", short: "Academic" },
@@ -143,9 +146,18 @@ export function ApplyPage() {
       await refreshStudent();
       setSubmittedRecord(record);
       notify({
-        title: "Mock Application Submitted",
-        description: `Application ${record.id.toUpperCase()} recorded locally. You are now marked eligible for the screening demo.`,
+        title: "Application Submitted",
+        description: isSupabaseConfigured
+          ? `Reference ${record.id.toUpperCase()} saved to database.`
+          : `Application ${record.id.toUpperCase()} recorded locally.`,
         variant: "success",
+      });
+    } catch (err) {
+      notify({
+        title: "Submission Failed",
+        description:
+          err instanceof Error ? err.message : "Could not save your application.",
+        variant: "error",
       });
     } finally {
       setSubmitting(false);
@@ -168,7 +180,7 @@ export function ApplyPage() {
                       Reference ID · {submittedRecord.id.toUpperCase()}
                     </div>
                     <h1 className="font-display text-2xl font-bold uppercase sm:text-3xl">
-                      Application Received (Demo)
+                      Application Received
                     </h1>
                   </div>
                 </div>
@@ -176,9 +188,18 @@ export function ApplyPage() {
               </div>
 
               <div className="mt-6 border border-[#11110F]/35 bg-[#B8C9D9]/55 p-4 text-sm text-[#11110F]">
-                <strong>Frontend Simulation Notice:</strong> This submission is stored in local
-                browser state to demonstrate the applicant journey. No backend server or email
-                notification was triggered.
+                {isSupabaseConfigured ? (
+                  <>
+                    <strong>Confirmed:</strong> Your application is saved in our cohort database.
+                    Screening test instructions will be sent to{" "}
+                    <strong>{submittedRecord.email}</strong> before 10–12 Jan 2027.
+                  </>
+                ) : (
+                  <>
+                    <strong>Local Mode:</strong> Saved in browser storage for preview. Add
+                    Supabase keys in <code>.env.local</code> to store live submissions.
+                  </>
+                )}
               </div>
 
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -203,27 +224,31 @@ export function ApplyPage() {
               </div>
 
               <div className="mt-6 flex flex-wrap gap-3">
-                <Button
-                  variant="primary"
-                  onClick={() => {
-                    setRole("student");
-                    navigate("/student/screening");
-                  }}
-                >
-                  Proceed to Screening Portal
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    setRole("student");
-                    navigate("/student");
-                  }}
-                >
-                  Open Student Dashboard
-                </Button>
+                {ENABLE_PORTALS && (
+                  <>
+                    <Button
+                      variant="primary"
+                      onClick={() => {
+                        setRole("student");
+                        navigate("/student/screening");
+                      }}
+                    >
+                      Proceed to Screening Portal
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      onClick={() => {
+                        setRole("student");
+                        navigate("/student");
+                      }}
+                    >
+                      Open Student Dashboard
+                    </Button>
+                  </>
+                )}
                 <Link to="/">
-                  <Button variant="outline">Back to Home</Button>
+                  <Button variant="primary">Back to Home</Button>
                 </Link>
               </div>
             </CardContent>

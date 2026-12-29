@@ -1,3 +1,4 @@
+import { AiLogoSvg } from "@/components/common/AiActivatorsLogo";
 import { cn } from "@/utils/cn";
 
 export function BrandLockup({
@@ -13,37 +14,26 @@ export function BrandLockup({
     <div className={cn("inline-flex items-center gap-3", className)}>
       <div
         className={cn(
-          "grid h-10 w-10 shrink-0 place-items-center border-2 border-[#11110F] bg-[#FF5722] shadow-[3px_3px_0px_#11110F]",
-          dark && "border-[#F3EEDF] shadow-[3px_3px_0px_#2457FF]"
+          "grid h-10 w-11 shrink-0 place-items-center border-2 border-[#0B0B09] bg-[#F5F0C8] px-1 shadow-[3px_3px_0px_#0B0B09]",
+          dark && "border-[#F7F2E8] shadow-[3px_3px_0px_#FF5A1F]"
         )}
         aria-hidden="true"
       >
-        <svg viewBox="0 0 36 36" className="h-5 w-5" fill="none">
-          <path
-            d="M7 27V11L15 21L21 11L29 27"
-            stroke="#11110F"
-            strokeWidth="3"
-            strokeLinecap="square"
-            strokeLinejoin="miter"
-          />
-          <circle cx="18" cy="8" r="2.5" fill="#F3EEDF" stroke="#11110F" strokeWidth="1.5" />
-          <circle cx="7" cy="27" r="2.2" fill="#11110F" />
-          <circle cx="29" cy="27" r="2.2" fill="#11110F" />
-        </svg>
+        <AiLogoSvg className="h-6 w-auto" color="#C93524" />
       </div>
       <div className="leading-none">
         <div
           className={cn(
             "font-display text-lg font-bold uppercase tracking-tight",
-            dark ? "text-[#F3EEDF]" : "text-[#11110F]"
+            dark ? "text-[#F7F2E8]" : "text-[#0B0B09]"
           )}
         >
           AI Activators
         </div>
         {!compact && (
           <div className="mt-1 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-widest">
-            <span className="text-[#FF5722]">NeuraCET</span>
-            <span className={dark ? "text-[#F3EEDF]/45" : "text-[#11110F]/45"}>×</span>
+            <span className="text-[#FF5A1F]">NeuraCET</span>
+            <span className={dark ? "text-[#F7F2E8]/45" : "text-[#0B0B09]/45"}>×</span>
             <span className={dark ? "text-[#B8C9D9]" : "text-[#2457FF]"}>CGPU SW · CET</span>
           </div>
         )}
