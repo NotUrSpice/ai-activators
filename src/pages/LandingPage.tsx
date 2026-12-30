@@ -23,6 +23,7 @@ import FluxLines from "@/components/interactive/FluxLines";
 import Prism from "@/components/interactive/Prism";
 import Scanner from "@/components/interactive/Scanner";
 import ScrambledText from "@/components/interactive/ScrambledText";
+import SlingButton from "@/components/interactive/SlingButton";
 import {
   InteractiveCurriculumStage,
   ReactivePillarExplorer,
@@ -495,6 +496,43 @@ export function LandingPage() {
       </section>
 
       <ScrollKineticBridge text="AI ACTIVATORS · NEURACET × CGPU CET · 20 WEEKS BUILD COHORT · SCREENING OPEN" />
+
+      {/* ================= COUNTDOWN & SLING CTA (Cream Bridge before Identity) ================= */}
+      <ScrollChapter
+        id="countdown"
+        theme="light"
+        className="border-b border-[#0B0B09]/15 bg-[#F3EFE2] py-20 sm:py-24 lg:py-28"
+      >
+        <div className="mx-auto w-full max-w-3xl px-4 text-center sm:px-6 lg:px-8">
+          <ApplicationCountdown variant="cream" className="text-left" />
+
+          <div className="mt-10 flex justify-center">
+            <SlingButton
+              onSend={() =>
+                document.getElementById("apply")?.scrollIntoView({ behavior: "smooth" })
+              }
+              padColor="#f5f5f5"
+              iconColor="#18181b"
+              accentColor="#f5f5f5"
+              wellColor="#27272a"
+              bandColor="#52525b"
+              size={56}
+              strokeWidth={4}
+              armAt={60}
+              maxPull={300}
+              launchSpeed={2800}
+              recoil={0.25}
+              flight={120}
+              particles={28}
+              spread={90}
+              axis="any"
+              tapSends
+              disabled={false}
+              label="Apply Now · Pull & release (or tap)"
+            />
+          </div>
+        </div>
+      </ScrollChapter>
 
       {/* ================= 01 SHIFTED AI ACTIVATORS LOGO STAGE (Heavy Breathing Space) ================= */}
       <ScrollChapter
@@ -1204,8 +1242,6 @@ export function LandingPage() {
                   </li>
                 ))}
               </ul>
-
-              <ApplicationCountdown />
             </div>
 
             <div
