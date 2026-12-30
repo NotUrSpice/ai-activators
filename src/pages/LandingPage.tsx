@@ -18,6 +18,7 @@ import { Reveal } from "@/components/common/AnimatedPrimitives";
 import { ModuleDetailDialog } from "@/components/common/ModuleDetailDialog";
 import { ApplicationCountdown } from "@/components/interactive/ApplicationCountdown";
 import CRTWarp from "@/components/interactive/CRTWarp";
+import DodgeField from "@/components/interactive/DodgeField";
 import DotGrid from "@/components/interactive/DotGrid";
 import FluxLines from "@/components/interactive/FluxLines";
 import Prism from "@/components/interactive/Prism";
@@ -168,6 +169,8 @@ export function LandingPage() {
   const [activeModule, setActiveModule] = useState<Module | null>(null);
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [openFaqId, setOpenFaqId] = useState<string>(LANDING_FAQS[0].id);
+  const [dodgeUnlocked, setDodgeUnlocked] = useState(false);
+  const [dodgeCaught, setDodgeCaught] = useState(false);
 
   // Custom square dropdown state
   const [openDropdown, setOpenDropdown] = useState<"department" | "semester" | null>(null);
@@ -559,10 +562,88 @@ export function LandingPage() {
                       variant: "info",
                     });
                   }
+                  if (count === 5 && !dodgeUnlocked) {
+                    setDodgeUnlocked(true);
+                    notify({
+                      title: "Secret Dodge Field Unlocked",
+                      description: "Try catching the signal right below the mark.",
+                      variant: "success",
+                    });
+                  }
                 }}
               />
             </div>
           </div>
+
+          {dodgeUnlocked && (
+            <div className="mx-auto mt-8 max-w-3xl border-2 border-[#0B0B09] bg-[#FBF9F3] p-4 shadow-[6px_6px_0px_#FF5A1F] sm:p-5">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] font-bold uppercase tracking-wider">
+                <span className="inline-flex items-center gap-2 text-[#B23C0C]">
+                  <span className="h-2 w-2 bg-[#FF5A1F]" />
+                  <span>01B · Hidden Signal Sandbox</span>
+                </span>
+                <span className="text-[#4A473F]">
+                  {dodgeCaught
+                    ? "Signal Caught — Fast Reflexes"
+                    : "Click / Hover the Target"}
+                </span>
+              </div>
+
+              <DodgeField
+                inkColor="#0B0B09"
+                contrastColor="#F3EFE2"
+                fieldHeight={220}
+                reach={72}
+                radius={120}
+                falloff={2}
+                fleeDuration={130}
+                returnDuration={620}
+                returnBounce={0.1}
+                axis="both"
+                wall="clamp"
+                patience={4}
+                onCatch={() => {
+                  setDodgeCaught(true);
+                  notify({
+                    title: "Signal Caught!",
+                    description: "You outsmarted the evasion loop. Ready to apply?",
+                    variant: "success",
+                  });
+                }}
+                onReset={() => setDodgeCaught(false)}
+              >
+                {({ dodges, gave, caught }) => (
+                  <button
+                    type="button"
+                    data-cursor-label={caught ? "Jump" : gave ? "Catch" : "Miss"}
+                    onClick={() => {
+                      if (caught) {
+                        document.getElementById("apply")?.scrollIntoView({ behavior: "smooth" });
+                      }
+                    }}
+                    className={cn(
+                      "cursor-target border-2 border-[#0B0B09] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider shadow-[4px_4px_0px_#0B0B09] transition-colors",
+                      caught
+                        ? "bg-[#146C43] text-[#F7F2E8]"
+                        : gave
+                          ? "bg-[#FF5A1F] text-[#0B0B09]"
+                          : dodges > 0
+                            ? "bg-[#0B0B09] text-[#F7F2E8]"
+                            : "bg-[#FBF9F3] text-[#0B0B09]"
+                    )}
+                  >
+                    {caught
+                      ? "Caught! Jump to Apply →"
+                      : gave
+                        ? "Okay, okay — catch me"
+                        : dodges > 0
+                          ? `Nope ×${dodges}`
+                          : "Catch me"}
+                  </button>
+                )}
+              </DodgeField>
+            </div>
+          )}
 
           <dl className="mt-12 grid grid-cols-2 gap-6 border-t border-[#0B0B09]/20 pt-8 sm:grid-cols-4 sm:gap-8">
             <div>

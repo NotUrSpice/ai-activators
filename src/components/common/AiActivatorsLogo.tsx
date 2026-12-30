@@ -153,9 +153,11 @@ export function InteractiveAiLogoStage({
           {activated ? "RIPPLE ACTIVE" : hovered ? "DRAG DISTORTING" : "AI ACTIVATORS · CET"}
         </span>
         <span>
-          {activations > 0
-            ? `PULSES ${String(activations).padStart(2, "0")}`
-            : "DRAG OR CLICK MARK"}
+          {activations >= 5
+            ? `PULSES ${String(activations).padStart(2, "0")} · UNLOCKED`
+            : activations > 0
+              ? `PULSES ${String(activations).padStart(2, "0")}`
+              : "DRAG OR CLICK MARK"}
         </span>
       </figcaption>
     </figure>
