@@ -250,17 +250,37 @@ export default function CRTWarp({
   paused = false,
   className,
 }: CRTWarpProps) {
+  const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [clickVariation, setClickVariation] = useState(variation);
+  const [inView, setInView] = useState(true);
+  const [contextKey, setContextKey] = useState(0);
+  const variationRef = useRef(variation);
+  const hasPlayedIntroRef = useRef(false);
   const mouseRef = useRef({ x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 });
 
   useEffect(() => {
-    setClickVariation(variation);
+    variationRef.current = variation;
   }, [variation]);
 
+  // Unmount offscreen WebGL canvas cleanly so down-page shaders don't evict Hero's context
   useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => setInView(entry.isIntersecting));
+      },
+      { rootMargin: "150px 0px 150px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!inView) return;
+    const wrap = wrapRef.current;
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!wrap || !canvas) return;
     const gl = canvas.getContext("webgl", { antialias: false, alpha: false });
     if (!gl) return;
 
@@ -334,9 +354,10 @@ export default function CRTWarp({
     };
 
     const resize = () => {
+      const rect = wrap.getBoundingClientRect();
       const ratio = Math.min(window.devicePixelRatio || 1, dpr);
-      const w = Math.max(1, Math.floor(canvas.clientWidth * ratio));
-      const h = Math.max(1, Math.floor(canvas.clientHeight * ratio));
+      const w = Math.max(1, Math.floor(rect.width * ratio));
+      const h = Math.max(1, Math.floor(rect.height * ratio));
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
@@ -345,10 +366,13 @@ export default function CRTWarp({
     };
 
     resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(wrap);
     window.addEventListener("resize", resize);
 
     const startTime = performance.now();
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const playIntro = intro && !reducedMotion && !hasPlayedIntroRef.current;
     let rafId = 0;
 
     const fgVec = hexToVec3(color);
@@ -359,7 +383,10 @@ export default function CRTWarp({
       resize();
       const elapsed = (now - startTime) * 0.001;
       const t = paused || reducedMotion ? 0 : elapsed * speed;
-      const introProgress = !intro || reducedMotion ? 1 : Math.min(1, elapsed / 0.85);
+      const introProgress = !playIntro ? 1 : Math.min(1, elapsed / 0.85);
+      if (introProgress >= 1) {
+        hasPlayedIntroRef.current = true;
+      }
 
       mouseRef.current.x += (mouseRef.current.tx - mouseRef.current.x) * 0.1;
       mouseRef.current.y += (mouseRef.current.ty - mouseRef.current.y) * 0.1;
@@ -372,7 +399,7 @@ export default function CRTWarp({
       gl.uniform1f(loc.curvature, curvature);
       gl.uniform1f(loc.persistence, persistence);
       gl.uniform1f(loc.lightMode, lightMode ? 1 : 0);
-      gl.uniform1f(loc.variation, clickVariation);
+      gl.uniform1f(loc.variation, variationRef.current);
       gl.uniform1f(loc.waveAmp, waveAmplitude);
       gl.uniform1f(loc.waveFreq, waveFrequency);
       gl.uniform1f(loc.levels, levels);
@@ -405,7 +432,7 @@ export default function CRTWarp({
 
     const onPointerMove = (e: PointerEvent) => {
       if (!mouseReact) return;
-      const rect = canvas.getBoundingClientRect();
+      const rect = wrap.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       mouseRef.current.tx = (e.clientX - rect.left) / rect.width;
       mouseRef.current.ty = 1.0 - (e.clientY - rect.top) / rect.height;
@@ -415,23 +442,48 @@ export default function CRTWarp({
       if (!changeOnClick) return;
       const target = e.target as HTMLElement | null;
       if (target?.closest("a, button, input, textarea, select")) return;
-      setClickVariation((prev) => prev + 1);
+      const rect = wrap.getBoundingClientRect();
+      if (
+        e.clientX < rect.left ||
+        e.clientX > rect.right ||
+        e.clientY < rect.top ||
+        e.clientY > rect.bottom
+      ) {
+        return;
+      }
+      variationRef.current += 1;
+    };
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      window.cancelAnimationFrame(rafId);
+      setContextKey((k) => k + 1);
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("click", onClick);
+    canvas.addEventListener("webglcontextlost", onContextLost);
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      ro.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("click", onClick);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
       gl.deleteProgram(program);
       gl.deleteShader(vs);
       gl.deleteShader(fs);
       gl.deleteBuffer(buffer);
+      window.setTimeout(() => {
+        if (!canvas.isConnected) {
+          gl.getExtension("WEBGL_lose_context")?.loseContext();
+        }
+      }, 0);
     };
   }, [
+    inView,
+    contextKey,
     color,
     backgroundColor,
     mask,
@@ -439,7 +491,6 @@ export default function CRTWarp({
     persistence,
     lightMode,
     speed,
-    clickVariation,
     waveAmplitude,
     waveFrequency,
     levels,
@@ -465,10 +516,15 @@ export default function CRTWarp({
   ]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className={cn("h-full w-full block", className)}
-    />
+    <div ref={wrapRef} aria-hidden="true" className={cn("h-full w-full", className)}>
+      {inView && (
+        <canvas
+          key={contextKey}
+          ref={canvasRef}
+          aria-hidden="true"
+          className="block h-full w-full"
+        />
+      )}
+    </div>
   );
 }

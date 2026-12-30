@@ -190,6 +190,7 @@ export default function Prism({
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [inView, setInView] = useState(false);
+  const [contextKey, setContextKey] = useState(0);
 
   const propsRef = useRef({
     animationType,
@@ -237,7 +238,7 @@ export default function Prism({
       (entries) => {
         entries.forEach((entry) => setInView(entry.isIntersecting));
       },
-      { rootMargin: "260px 0px 260px 0px" }
+      { rootMargin: "120px 0px 120px 0px" }
     );
     io.observe(el);
     return () => io.disconnect();
@@ -380,23 +381,36 @@ export default function Prism({
 
     rafId = window.requestAnimationFrame(render);
 
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      window.cancelAnimationFrame(rafId);
+      setContextKey((k) => k + 1);
+    };
+    canvas.addEventListener("webglcontextlost", onContextLost);
+
     return () => {
       window.cancelAnimationFrame(rafId);
       ro.disconnect();
       window.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
       gl.deleteBuffer(buf);
       gl.deleteProgram(program);
       gl.deleteShader(vs);
       gl.deleteShader(fs);
+      window.setTimeout(() => {
+        if (!canvas.isConnected) {
+          gl.getExtension("WEBGL_lose_context")?.loseContext();
+        }
+      }, 0);
     };
-  }, [inView]);
+  }, [inView, contextKey]);
 
   return (
     <div
       ref={wrapRef}
       className={cn("relative h-full w-full overflow-hidden", className)}
     >
-      {inView && <canvas ref={canvasRef} className="block h-full w-full" />}
+      {inView && <canvas key={contextKey} ref={canvasRef} className="block h-full w-full" />}
     </div>
   );
 }

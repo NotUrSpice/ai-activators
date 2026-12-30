@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/utils/cn";
 
 export interface GridDistortionProps {
@@ -163,6 +163,8 @@ export default function GridDistortion({
 }: GridDistortionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [inView, setInView] = useState(false);
+  const [contextKey, setContextKey] = useState(0);
 
   const propsRef = useRef({
     grid,
@@ -198,6 +200,20 @@ export default function GridDistortion({
   };
 
   useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => setInView(entry.isIntersecting));
+      },
+      { rootMargin: "120px 0px 120px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!inView) return;
     const container = containerRef.current;
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
@@ -549,6 +565,13 @@ export default function GridDistortion({
 
     rafId = window.requestAnimationFrame(render);
 
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      window.cancelAnimationFrame(rafId);
+      setContextKey((k) => k + 1);
+    };
+    canvas.addEventListener("webglcontextlost", onContextLost);
+
     return () => {
       window.cancelAnimationFrame(rafId);
       ro.disconnect();
@@ -556,14 +579,20 @@ export default function GridDistortion({
       container.removeEventListener("pointermove", onPointerMove);
       container.removeEventListener("pointerleave", onPointerLeave);
       container.removeEventListener("click", onClick);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
       gl.deleteTexture(imgTex);
       gl.deleteTexture(dispTex);
       gl.deleteBuffer(posBuffer);
       gl.deleteProgram(program);
       gl.deleteShader(vs);
       gl.deleteShader(fs);
+      window.setTimeout(() => {
+        if (!canvas.isConnected) {
+          gl.getExtension("WEBGL_lose_context")?.loseContext();
+        }
+      }, 0);
     };
-  }, [imageSrc]);
+  }, [imageSrc, inView, contextKey]);
 
   return (
     <div
@@ -573,7 +602,7 @@ export default function GridDistortion({
         className
       )}
     >
-      <canvas ref={canvasRef} className="block h-full w-full" />
+      {inView && <canvas key={contextKey} ref={canvasRef} className="block h-full w-full" />}
     </div>
   );
 }

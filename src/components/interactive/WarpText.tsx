@@ -178,6 +178,7 @@ export default function WarpText({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [inView, setInView] = useState(false);
   const [glActive, setGlActive] = useState(false);
+  const [contextKey, setContextKey] = useState(0);
 
   const propsRef = useRef({
     text,
@@ -239,7 +240,7 @@ export default function WarpText({
       (entries) => {
         entries.forEach((e) => setInView(e.isIntersecting));
       },
-      { rootMargin: "240px 0px 240px 0px" }
+      { rootMargin: "120px 0px 120px 0px" }
     );
     io.observe(el);
     return () => io.disconnect();
@@ -484,19 +485,33 @@ export default function WarpText({
 
     rafId = window.requestAnimationFrame(render);
 
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      window.cancelAnimationFrame(rafId);
+      setGlActive(false);
+      setContextKey((k) => k + 1);
+    };
+    canvas.addEventListener("webglcontextlost", onContextLost);
+
     return () => {
       window.cancelAnimationFrame(rafId);
       ro.disconnect();
       wrapper.removeEventListener("pointermove", onPointerMove);
       wrapper.removeEventListener("pointerleave", onPointerLeave);
       wrapper.removeEventListener("pointerdown", onPointerDown);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
       gl.deleteTexture(tex);
       gl.deleteBuffer(posBuf);
       gl.deleteProgram(program);
       gl.deleteShader(vs);
       gl.deleteShader(fs);
+      window.setTimeout(() => {
+        if (!canvas.isConnected) {
+          gl.getExtension("WEBGL_lose_context")?.loseContext();
+        }
+      }, 0);
     };
-  }, [inView, text, accentPhrase, color, accentColor, fontSize]);
+  }, [inView, contextKey, text, accentPhrase, color, accentColor, fontSize]);
 
   // Accessible & SEO fallback heading (hidden cleanly only while WebGL canvas is actively rendering)
   const renderHighlightedFallback = () => {
@@ -548,6 +563,7 @@ export default function WarpText({
 
       {inView && (
         <canvas
+          key={contextKey}
           ref={canvasRef}
           aria-hidden="true"
           className={cn(

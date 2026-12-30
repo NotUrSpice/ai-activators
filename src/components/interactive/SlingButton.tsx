@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/utils/cn";
 
 export interface SlingButtonProps {
@@ -58,6 +59,7 @@ export default function SlingButton({
   className,
 }: SlingButtonProps) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const padBtnRef = useRef<HTMLButtonElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const [pull, setPull] = useState({ x: 0, y: 0 });
@@ -152,33 +154,53 @@ export default function SlingButton({
         setPull({ x: st.px, y: st.py });
       }
 
-      // Draw twin elastic slingshot bands from socket edges to pulled pad center
+      // Draw twin elastic slingshot bands locked to actual well & pad viewport rects
       const host = hostRef.current;
-      if (host && (Math.hypot(st.px, st.py) > 1 || st.dragging)) {
-        const rect = host.getBoundingClientRect();
-        const cx = rect.left + rect.width * 0.5;
-        const cy = rect.top + rect.height * 0.5;
-        const px = cx + st.px;
-        const py = cy + st.py;
-        const dist = Math.hypot(st.px, st.py);
-        const isArmedNow = dist >= p.armAt;
-        const anchorSpread = size * 0.42;
+      const padEl = padBtnRef.current;
+      if (host && padEl) {
+        const canvasRect = canvas.getBoundingClientRect();
+        const wellRect = host.getBoundingClientRect();
+        const padRect = padEl.getBoundingClientRect();
 
-        // Perpendicular anchor points on the well rim
-        const angle = Math.atan2(st.py, st.px);
-        const nx = -Math.sin(angle);
-        const ny = Math.cos(angle);
+        const cx = wellRect.left + wellRect.width * 0.5 - canvasRect.left;
+        const cy = wellRect.top + wellRect.height * 0.5 - canvasRect.top;
+        const px = padRect.left + padRect.width * 0.5 - canvasRect.left;
+        const py = padRect.top + padRect.height * 0.5 - canvasRect.top;
+        const dx = px - cx;
+        const dy = py - cy;
+        const dist = Math.hypot(dx, dy);
 
-        ctx.strokeStyle = isArmedNow ? "#FF5A1F" : p.bandColor;
-        ctx.lineWidth = Math.max(2, strokeWidth * (1 - Math.min(0.45, dist / Math.max(120, p.maxPull))));
-        ctx.lineCap = "round";
+        if (dist > 2) {
+          const isArmedNow = Math.hypot(st.px, st.py) >= p.armAt || dist >= p.armAt;
+          const anchorSpread = size * 0.42;
 
-        [-1, 1].forEach((side) => {
+          // Perpendicular anchor points on the circular socket rim
+          const angle = Math.atan2(dy, dx);
+          const nx = -Math.sin(angle);
+          const ny = Math.cos(angle);
+
+          ctx.strokeStyle = isArmedNow ? "#FF5A1F" : p.bandColor;
+          ctx.lineWidth = Math.max(
+            2,
+            strokeWidth * (1 - Math.min(0.45, dist / Math.max(120, p.maxPull)))
+          );
+          ctx.lineCap = "round";
+
+          [-1, 1].forEach((side) => {
+            ctx.beginPath();
+            ctx.moveTo(cx + nx * anchorSpread * side, cy + ny * anchorSpread * side);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+          });
+
+          // Knock out the circular pad area so bands tuck cleanly behind the handle & arrow
+          ctx.save();
+          ctx.globalCompositeOperation = "destination-out";
           ctx.beginPath();
-          ctx.moveTo(cx + nx * anchorSpread * side, cy + ny * anchorSpread * side);
-          ctx.lineTo(px, py);
-          ctx.stroke();
-        });
+          ctx.arc(px, py, Math.max(4, padRect.width * 0.48), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
       }
 
       // Update and render burst particles
@@ -216,10 +238,12 @@ export default function SlingButton({
 
   const spawnParticles = (launchAngle: number) => {
     const host = hostRef.current;
-    if (!host) return;
+    const canvas = canvasRef.current;
+    if (!host || !canvas) return;
+    const canvasRect = canvas.getBoundingClientRect();
     const rect = host.getBoundingClientRect();
-    const cx = rect.left + rect.width * 0.5;
-    const cy = rect.top + rect.height * 0.5;
+    const cx = rect.left + rect.width * 0.5 - canvasRect.left;
+    const cy = rect.top + rect.height * 0.5 - canvasRect.top;
     const p = propsRef.current;
     const spreadRad = (p.spread * Math.PI) / 180;
     const now = performance.now();
@@ -316,13 +340,21 @@ export default function SlingButton({
 
   const wellSize = size + 16;
 
+  const overlayCanvas =
+    typeof document !== "undefined"
+      ? createPortal(
+          <canvas
+            ref={canvasRef}
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-[9980] h-screen w-screen"
+          />,
+          document.body
+        )
+      : null;
+
   return (
     <div className={cn("inline-flex flex-col items-center gap-3 select-none", className)}>
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[9980] h-screen w-screen"
-      />
+      {overlayCanvas}
 
       <div
         ref={hostRef}
@@ -334,6 +366,7 @@ export default function SlingButton({
         }}
       >
         <button
+          ref={padBtnRef}
           type="button"
           disabled={disabled}
           onPointerDown={handlePointerDown}
