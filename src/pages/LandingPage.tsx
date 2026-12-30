@@ -423,12 +423,13 @@ export function LandingPage() {
             <ScrambledText
               className="mt-7 max-w-xl text-base leading-relaxed text-[#F7F2E8]/80 sm:text-xl"
               effect="scramble"
-              radius={50}
+              radius={20}
               strength={1}
-              trail={0.6}
+              trail={1.95}
               duration={0.7}
-              speed={1.2}
+              speed={1}
               scrambleChars=".:"
+              scrambleColor="#FF5A1F"
               clickBurst
               intro
             >
@@ -637,12 +638,13 @@ export function LandingPage() {
             <ScrambledText
               className="max-w-md text-base leading-relaxed text-[#F7F2E8]/70"
               effect="scramble"
-              radius={50}
+              radius={20}
               strength={1}
-              trail={0.6}
+              trail={1.95}
               duration={0.7}
-              speed={1.2}
+              speed={1}
               scrambleChars=".:"
+              scrambleColor="#FF5A1F"
               clickBurst
               intro
             >
@@ -738,12 +740,13 @@ export function LandingPage() {
             <ScrambledText
               className="max-w-sm text-sm leading-relaxed text-[#F7F2E8]/75 sm:text-base"
               effect="scramble"
-              radius={50}
+              radius={20}
               strength={1}
-              trail={0.6}
+              trail={1.95}
               duration={0.7}
-              speed={1.2}
+              speed={1}
               scrambleChars=".:"
+              scrambleColor="#FF5A1F"
               clickBurst
               intro
             >
@@ -902,12 +905,13 @@ export function LandingPage() {
             <ScrambledText
               className="mt-4 text-base text-[#F7F2E8]/75 sm:text-lg"
               effect="scramble"
-              radius={50}
+              radius={20}
               strength={1}
-              trail={0.6}
+              trail={1.95}
               duration={0.7}
-              speed={1.2}
+              speed={1}
               scrambleChars=".:"
+              scrambleColor="#FF5A1F"
               clickBurst
               intro
             >
@@ -1028,12 +1032,13 @@ export function LandingPage() {
               <ScrambledText
                 className="mt-4 text-base text-[#F7F2E8]/75"
                 effect="scramble"
-                radius={50}
+                radius={20}
                 strength={1}
-                trail={0.6}
+                trail={1.95}
                 duration={0.7}
-                speed={1.2}
+                speed={1}
                 scrambleChars=".:"
+                scrambleColor="#FF5A1F"
                 clickBurst
                 intro
               >
@@ -1172,12 +1177,13 @@ export function LandingPage() {
               <ScrambledText
                 className="mt-3 text-base leading-relaxed text-[#F7F2E8]/75"
                 effect="scramble"
-                radius={50}
+                radius={20}
                 strength={1}
-                trail={0.6}
+                trail={1.95}
                 duration={0.7}
-                speed={1.2}
+                speed={1}
                 scrambleChars=".:"
+                scrambleColor="#FF5A1F"
                 clickBurst
                 intro
               >

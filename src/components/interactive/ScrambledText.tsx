@@ -17,6 +17,8 @@ export interface ScrambledTextProps {
   speed?: number;
   /** Characters sampled while scrambling. */
   scrambleChars?: string;
+  /** Accent color applied while characters are scrambled. */
+  scrambleColor?: string;
   /** Trigger an expanding scramble wave when clicked/tapped. */
   clickBurst?: boolean;
   /** Play a left-to-right decode sweep when entering viewport. */
@@ -44,12 +46,13 @@ export default function ScrambledText({
   children,
   className,
   effect = "scramble",
-  radius = 50,
+  radius = 20,
   strength = 1,
-  trail = 0.6,
+  trail = 1.95,
   duration = 0.7,
-  speed = 1.2,
+  speed = 1,
   scrambleChars = ".:",
+  scrambleColor = "#FF5A1F",
   clickBurst = true,
   intro = true,
 }: ScrambledTextProps) {
@@ -65,6 +68,7 @@ export default function ScrambledText({
     duration,
     speed,
     scrambleChars,
+    scrambleColor,
     clickBurst,
     intro,
   });
@@ -76,6 +80,7 @@ export default function ScrambledText({
     duration,
     speed,
     scrambleChars,
+    scrambleColor,
     clickBurst,
     intro,
   };
@@ -173,6 +178,9 @@ export default function ScrambledText({
             if (entry.el.textContent !== randomChar) {
               entry.el.textContent = randomChar;
             }
+            if (p.scrambleColor && entry.el.style.color !== p.scrambleColor) {
+              entry.el.style.color = p.scrambleColor;
+            }
             if (p.effect === "wave") {
               entry.el.style.transform = `translateY(${((Math.random() - 0.5) * 4 * p.strength).toFixed(1)}px)`;
             } else if (p.effect === "blur") {
@@ -183,6 +191,7 @@ export default function ScrambledText({
           if (entry.el.textContent !== entry.orig) {
             entry.el.textContent = entry.orig;
           }
+          if (entry.el.style.color) entry.el.style.color = "";
           if (entry.el.style.transform) entry.el.style.transform = "";
           if (entry.el.style.filter) entry.el.style.filter = "";
         }
@@ -270,6 +279,7 @@ export default function ScrambledText({
       // Restore clean text on unmount
       charsRef.current.forEach((entry) => {
         entry.el.textContent = entry.orig;
+        entry.el.style.color = "";
         entry.el.style.transform = "";
         entry.el.style.filter = "";
       });
