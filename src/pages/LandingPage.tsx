@@ -426,7 +426,11 @@ export function LandingPage() {
             </p>
 
             <div className="mt-9 flex flex-wrap items-center gap-4">
-              <a href="#apply" className="cursor-target" data-cursor-label="Apply">
+              <a
+                href="#apply"
+                className="cursor-target inline-flex"
+                data-cursor-label="Apply"
+              >
                 <Button
                   size="lg"
                   variant="primary"
@@ -436,7 +440,11 @@ export function LandingPage() {
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </a>
-              <a href="#curriculum" className="cursor-target" data-cursor-label="Phases">
+              <a
+                href="#curriculum"
+                className="cursor-target inline-flex"
+                data-cursor-label="Phases"
+              >
                 <Button
                   size="lg"
                   variant="outline"
@@ -481,25 +489,27 @@ export function LandingPage() {
         className="flex min-h-[86svh] items-center bg-[#F3EFE2] py-20 sm:py-28 lg:py-36"
       >
         <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#B23C0C]">
+          <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#B23C0C]">
             <span className="inline-flex items-center gap-2.5">
               <span className="h-2 w-2 bg-[#FF5A1F]" />
               <span>01 · The Identity</span>
             </span>
           </div>
 
-          <div className="mt-6 cursor-target sm:mt-8" data-cursor-label="Drag">
-            <InteractiveAiLogoStage
-              onActivate={(count) => {
-                if (count === 1) {
-                  notify({
-                    title: "AI Activators Signal Active",
-                    description: "Drag or tap across the mark to distort the grid.",
-                    variant: "info",
-                  });
-                }
-              }}
-            />
+          <div className="mt-6 flex justify-center sm:mt-8">
+            <div className="cursor-target w-full max-w-3xl" data-cursor-label="Drag">
+              <InteractiveAiLogoStage
+                onActivate={(count) => {
+                  if (count === 1) {
+                    notify({
+                      title: "AI Activators Signal Active",
+                      description: "Drag or tap across the mark to distort the grid.",
+                      variant: "info",
+                    });
+                  }
+                }}
+              />
+            </div>
           </div>
 
           <dl className="mt-12 grid grid-cols-2 gap-6 border-t border-[#0B0B09]/20 pt-8 sm:grid-cols-4 sm:gap-8">

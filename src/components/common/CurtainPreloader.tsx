@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { AiLogoSvg } from "@/components/common/AiActivatorsLogo";
 import { cn } from "@/utils/cn";
 
 const PRELOADER_SESSION_KEY = "ai_activators_intro_seen_v1";
@@ -68,12 +67,16 @@ export function CurtainPreloader() {
 
       <div
         className={cn(
-          "absolute inset-0 flex flex-col items-center justify-center transition-all duration-300",
+          "absolute inset-0 flex flex-col items-center justify-center p-4 transition-all duration-300",
           parting ? "scale-95 opacity-0" : "scale-100 opacity-100"
         )}
       >
-        <div className="border-2 border-[#0B0B09] bg-[#F5F0C8] px-8 py-6 shadow-[6px_6px_0px_#0B0B09]">
-          <AiLogoSvg className="h-20 w-auto" color="#C93524" />
+        <div className="flex flex-col items-center justify-center border-2 border-[#0B0B09] bg-[#F7F7F7] px-8 py-6 text-center shadow-[6px_6px_0px_#0B0B09]">
+          <img
+            src="/ai-activators-logo.jpg"
+            alt="AI Activators"
+            className="mx-auto block h-24 w-auto object-contain sm:h-28"
+          />
           <div className="mt-3 text-center font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B0B09]">
             AI ACTIVATORS · CET
           </div>

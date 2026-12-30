@@ -35,18 +35,18 @@ export default function TargetCursor({
   showLabel = true,
   clickEffect = true,
   hideDefaultCursor = true,
-  targetSelector = ".cursor-target, a, button, [role='button'], [role='option']",
+  targetSelector = ".cursor-target, a, button, [role='button']",
 }: TargetCursorProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const rotRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLDivElement>(null);
+  const pressedRef = useRef(false);
 
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [lockedTarget, setLockedTarget] = useState(false);
   const [labelText, setLabelText] = useState<string>("");
-  const [pressed, setPressed] = useState(false);
 
   const propsRef = useRef({
     spinDuration,
@@ -106,36 +106,32 @@ export default function TargetCursor({
       lastNow = now;
       const p = propsRef.current;
 
-      // Update target rectangle live if hovering an element
       if (activeTargetEl && document.contains(activeTargetEl)) {
         const rect = activeTargetEl.getBoundingClientRect();
         const pad = p.padding;
-        let px = rect.left + rect.width * 0.5;
-        let py = rect.top + rect.height * 0.5;
-
-        if (p.parallaxOn) {
-          px += Math.max(-8, Math.min(8, (pos.tx - px) * 0.08));
-          py += Math.max(-8, Math.min(8, (pos.ty - py) * 0.08));
-        }
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top + rect.height * 0.5;
 
         pos.tw = rect.width + pad * 2;
         pos.th = rect.height + pad * 2;
+
         if (p.matchRadius) {
           const br = parseFloat(getComputedStyle(activeTargetEl).borderRadius || "0");
-          pos.tr = Number.isNaN(br) ? 0 : Math.min(18, br > 0 ? br + pad * 0.5 : 0);
+          pos.tr = Number.isNaN(br) ? 0 : Math.min(999, br > 0 ? br + pad * 0.5 : 0);
         } else {
           pos.tr = 0;
         }
 
-        const ease = 1 - Math.exp((-dt * 12) / Math.max(0.08, p.hoverDuration * 2.5));
-        pos.x += (px - pos.x) * ease;
-        pos.y += (py - pos.y) * ease;
+        const ease = 1 - Math.exp((-dt * 14) / Math.max(0.08, p.hoverDuration * 2.2));
+        pos.x += (cx - pos.x) * ease;
+        pos.y += (cy - pos.y) * ease;
         pos.w += (pos.tw - pos.w) * ease;
         pos.h += (pos.th - pos.h) * ease;
         pos.r += (pos.tr - pos.r) * ease;
-        // Snap brackets square to target corners cleanly
-        const nearestRight = Math.round(pos.angle / 90) * 90;
-        pos.angle += (nearestRight - pos.angle) * ease;
+
+        // Always snap to multiples of 180deg (never 90deg!) so rectangular widths & heights stay upright
+        const nearestHalfTurn = Math.round(pos.angle / 180) * 180;
+        pos.angle += (nearestHalfTurn - pos.angle) * ease;
       } else {
         const ease = 1 - Math.exp(-dt * 24);
         pos.x += (pos.tx - pos.x) * ease;
@@ -148,21 +144,33 @@ export default function TargetCursor({
         }
       }
 
+      const pressScale = pressedRef.current ? 0.9 : 1;
+
       if (boxRef.current) {
         boxRef.current.style.transform = `translate3d(${pos.x.toFixed(1)}px, ${pos.y.toFixed(
           1
-        )}px, 0) translate(-50%, -50%)`;
+        )}px, 0) translate(-50%, -50%) scale(${pressScale})`;
         boxRef.current.style.width = `${pos.w.toFixed(1)}px`;
         boxRef.current.style.height = `${pos.h.toFixed(1)}px`;
       }
       if (rotRef.current) {
-        rotRef.current.style.transform = `rotate(${pos.angle.toFixed(1)}deg)`;
+        rotRef.current.style.transform = `rotate(${pos.angle.toFixed(2)}deg)`;
         rotRef.current.style.borderRadius = `${pos.r.toFixed(1)}px`;
       }
       if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${pos.tx.toFixed(1)}px, ${pos.ty.toFixed(
+        const dotParallaxX =
+          activeTargetEl && p.parallaxOn
+            ? Math.max(-5, Math.min(5, (pos.x - pos.tx) * 0.08))
+            : 0;
+        const dotParallaxY =
+          activeTargetEl && p.parallaxOn
+            ? Math.max(-5, Math.min(5, (pos.y - pos.ty) * 0.08))
+            : 0;
+        dotRef.current.style.transform = `translate3d(${(pos.tx + dotParallaxX).toFixed(
           1
-        )}px, 0) translate(-50%, -50%) scale(${pressed ? 1.8 : 1})`;
+        )}px, ${(pos.ty + dotParallaxY).toFixed(1)}px, 0) translate(-50%, -50%) scale(${
+          pressedRef.current ? 1.7 : 1
+        })`;
       }
       if (labelRef.current) {
         labelRef.current.style.transform = `translate3d(${pos.tx.toFixed(
@@ -175,6 +183,18 @@ export default function TargetCursor({
 
     rafId = window.requestAnimationFrame(frame);
 
+    const resolveVisualTarget = (el: HTMLElement | null): HTMLElement | null => {
+      if (!el) return null;
+      const matched = el.closest(targetSelector) as HTMLElement | null;
+      if (!matched) return null;
+      // If an inline anchor wraps a single concrete button, lock onto the button's exact box
+      if (matched.tagName === "A") {
+        const innerBtn = matched.querySelector("button");
+        if (innerBtn) return innerBtn;
+      }
+      return matched;
+    };
+
     const onMove = (e: PointerEvent) => {
       pos.tx = e.clientX;
       pos.ty = e.clientY;
@@ -185,12 +205,13 @@ export default function TargetCursor({
       setVisible(true);
 
       const el = e.target instanceof HTMLElement ? e.target : null;
-      const target = el?.closest(targetSelector) as HTMLElement | null;
+      const target = resolveVisualTarget(el);
       if (target) {
         activeTargetEl = target;
         setLockedTarget(true);
+        const labelCarrier = el?.closest("[data-cursor-label], [data-cursor]") as HTMLElement | null;
         const lbl =
-          target.dataset.cursorLabel || target.dataset.cursor || "";
+          labelCarrier?.dataset.cursorLabel || labelCarrier?.dataset.cursor || "";
         setLabelText(lbl);
       } else {
         activeTargetEl = null;
@@ -201,9 +222,11 @@ export default function TargetCursor({
 
     const onDown = () => {
       if (!propsRef.current.clickEffect) return;
-      setPressed(true);
+      pressedRef.current = true;
     };
-    const onUp = () => setPressed(false);
+    const onUp = () => {
+      pressedRef.current = false;
+    };
     const onLeave = () => {
       setVisible(false);
       activeTargetEl = null;
@@ -246,13 +269,7 @@ export default function TargetCursor({
       }}
     >
       {/* Rotating / snapping corner bracket frame */}
-      <div
-        ref={boxRef}
-        className="fixed left-0 top-0"
-        style={{
-          transform: pressed ? "scale(0.86)" : "scale(1)",
-        }}
-      >
+      <div ref={boxRef} className="fixed left-0 top-0 box-border">
         <div ref={rotRef} className="relative h-full w-full">
           <span
             className="absolute left-0 top-0"
