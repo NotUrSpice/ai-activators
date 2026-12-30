@@ -428,7 +428,7 @@ export function LandingPage() {
               trail={0.6}
               duration={0.7}
               speed={1.2}
-              scrambleChars=":D"
+              scrambleChars=".:"
               clickBurst
               intro
             >
@@ -642,7 +642,7 @@ export function LandingPage() {
               trail={0.6}
               duration={0.7}
               speed={1.2}
-              scrambleChars=":D"
+              scrambleChars=".:"
               clickBurst
               intro
             >
@@ -743,7 +743,7 @@ export function LandingPage() {
               trail={0.6}
               duration={0.7}
               speed={1.2}
-              scrambleChars=":D"
+              scrambleChars=".:"
               clickBurst
               intro
             >
@@ -907,7 +907,7 @@ export function LandingPage() {
               trail={0.6}
               duration={0.7}
               speed={1.2}
-              scrambleChars=":D"
+              scrambleChars=".:"
               clickBurst
               intro
             >
@@ -1033,7 +1033,7 @@ export function LandingPage() {
                 trail={0.6}
                 duration={0.7}
                 speed={1.2}
-                scrambleChars=":D"
+                scrambleChars=".:"
                 clickBurst
                 intro
               >
@@ -1177,7 +1177,7 @@ export function LandingPage() {
                 trail={0.6}
                 duration={0.7}
                 speed={1.2}
-                scrambleChars=":D"
+                scrambleChars=".:"
                 clickBurst
                 intro
               >

@@ -49,7 +49,7 @@ export default function ScrambledText({
   trail = 0.6,
   duration = 0.7,
   speed = 1.2,
-  scrambleChars = ":D",
+  scrambleChars = ".:",
   clickBurst = true,
   intro = true,
 }: ScrambledTextProps) {
@@ -147,7 +147,7 @@ export default function ScrambledText({
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion) return;
 
-    const glyphPool = Array.from(propsRef.current.scrambleChars || ":D");
+    const glyphPool = Array.from(propsRef.current.scrambleChars || ".:");
     const flipIntervalMs = Math.max(24, 65 / Math.max(0.2, propsRef.current.speed));
     let running = false;
 
@@ -159,7 +159,7 @@ export default function ScrambledText({
 
     const tick = (now: number) => {
       const p = propsRef.current;
-      const pool = Array.from(p.scrambleChars || ":D");
+      const pool = Array.from(p.scrambleChars || ".:");
       const interval = Math.max(24, 65 / Math.max(0.2, p.speed));
       let anyActive = false;
 
