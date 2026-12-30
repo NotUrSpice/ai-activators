@@ -21,6 +21,7 @@ import DotGrid from "@/components/interactive/DotGrid";
 import FluxLines from "@/components/interactive/FluxLines";
 import Prism from "@/components/interactive/Prism";
 import Scanner from "@/components/interactive/Scanner";
+import ScrambledText from "@/components/interactive/ScrambledText";
 import {
   InteractiveCurriculumStage,
   ReactivePillarExplorer,
@@ -419,11 +420,22 @@ export function LandingPage() {
               className="min-h-[150px] sm:min-h-[210px]"
             />
 
-            <p className="mt-7 max-w-xl text-base leading-relaxed text-[#F7F2E8]/80 sm:text-xl">
+            <ScrambledText
+              className="mt-7 max-w-xl text-base leading-relaxed text-[#F7F2E8]/80 sm:text-xl"
+              effect="scramble"
+              radius={50}
+              strength={1}
+              trail={0.6}
+              duration={0.7}
+              speed={1.2}
+              scrambleChars=":D"
+              clickBurst
+              intro
+            >
               A mentored, build-first AI engineering cohort for{" "}
               <strong className="font-semibold text-[#F7F2E8]">CET students</strong> — moving
               from coding basics to evaluated, production systems.
-            </p>
+            </ScrambledText>
 
             <div className="mt-9 flex flex-wrap items-center gap-4">
               <a
@@ -622,10 +634,21 @@ export function LandingPage() {
                 className="mt-4 min-h-[115px] sm:min-h-[145px]"
               />
             </div>
-            <p className="max-w-md text-base leading-relaxed text-[#F7F2E8]/70">
+            <ScrambledText
+              className="max-w-md text-base leading-relaxed text-[#F7F2E8]/70"
+              effect="scramble"
+              radius={50}
+              strength={1}
+              trail={0.6}
+              duration={0.7}
+              speed={1.2}
+              scrambleChars=":D"
+              clickBurst
+              intro
+            >
               Using an AI tool and engineering one are fundamentally different disciplines. Hover or
               tap each commitment below to explore how the studio runs.
-            </p>
+            </ScrambledText>
           </div>
 
           <ReactivePillarExplorer />
@@ -712,9 +735,20 @@ export function LandingPage() {
                 className="mt-4 min-h-[115px] sm:min-h-[145px]"
               />
             </div>
-            <p className="max-w-sm text-sm leading-relaxed text-[#F7F2E8]/75 sm:text-base">
+            <ScrambledText
+              className="max-w-sm text-sm leading-relaxed text-[#F7F2E8]/75 sm:text-base"
+              effect="scramble"
+              radius={50}
+              strength={1}
+              trail={0.6}
+              duration={0.7}
+              speed={1.2}
+              scrambleChars=":D"
+              clickBurst
+              intro
+            >
               Keep scrolling to step through all eight phases, from engineering foundations to system design.
-            </p>
+            </ScrambledText>
           </div>
 
           <InteractiveCurriculumStage
@@ -865,9 +899,20 @@ export function LandingPage() {
               lineHeight={0.95}
               className="mt-4 min-h-[72px] sm:min-h-[84px]"
             />
-            <p className="mt-4 text-base text-[#F7F2E8]/75 sm:text-lg">
+            <ScrambledText
+              className="mt-4 text-base text-[#F7F2E8]/75 sm:text-lg"
+              effect="scramble"
+              radius={50}
+              strength={1}
+              trail={0.6}
+              duration={0.7}
+              speed={1.2}
+              scrambleChars=":D"
+              clickBurst
+              intro
+            >
               We select for curiosity and clear thinking, not prior credentials.
-            </p>
+            </ScrambledText>
           </div>
 
           <ol className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -980,7 +1025,18 @@ export function LandingPage() {
                 lineHeight={0.94}
                 className="mt-4 min-h-[115px] sm:min-h-[135px]"
               />
-              <p className="mt-4 text-base text-[#F7F2E8]/75">
+              <ScrambledText
+                className="mt-4 text-base text-[#F7F2E8]/75"
+                effect="scramble"
+                radius={50}
+                strength={1}
+                trail={0.6}
+                duration={0.7}
+                speed={1.2}
+                scrambleChars=":D"
+                clickBurst
+                intro
+              >
                 Still unsure? Write to{" "}
                 <a
                   href="mailto:neuracet26@gmail.com"
@@ -989,7 +1045,7 @@ export function LandingPage() {
                   neuracet26@gmail.com
                 </a>
                 .
-              </p>
+              </ScrambledText>
             </div>
 
             <div className="border-t-[1.5px] border-[#F7F2E8]/30 lg:col-span-7">
@@ -1113,10 +1169,21 @@ export function LandingPage() {
                 lineHeight={0.94}
                 className="mt-4 min-h-[115px] sm:min-h-[138px]"
               />
-              <p className="mt-3 text-base leading-relaxed text-[#F7F2E8]/75">
+              <ScrambledText
+                className="mt-3 text-base leading-relaxed text-[#F7F2E8]/75"
+                effect="scramble"
+                radius={50}
+                strength={1}
+                trail={0.6}
+                duration={0.7}
+                speed={1.2}
+                scrambleChars=":D"
+                clickBurst
+                intro
+              >
                 One short form. Screening test details will be sent to your email and WhatsApp
                 on or before 15 Jan 2027.
-              </p>
+              </ScrambledText>
 
               <ul className="mt-7 space-y-2.5 border-t border-[#F7F2E8]/20 pt-5 font-mono text-xs text-[#F7F2E8]/75">
                 {[
