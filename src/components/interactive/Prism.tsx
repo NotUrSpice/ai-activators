@@ -397,11 +397,9 @@ export default function Prism({
       gl.deleteProgram(program);
       gl.deleteShader(vs);
       gl.deleteShader(fs);
-      window.setTimeout(() => {
-        if (!canvas.isConnected) {
-          gl.getExtension("WEBGL_lose_context")?.loseContext();
-        }
-      }, 0);
+      if (!canvas.isConnected) {
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      }
     };
   }, [inView, contextKey]);
 

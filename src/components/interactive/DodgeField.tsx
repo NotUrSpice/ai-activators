@@ -149,7 +149,7 @@ export default function DodgeField({
       if (dist > radius) return;
 
       const now = performance.now();
-      if (now - lastDodgeAtRef.current < Math.max(120, fleeDuration * 0.95)) {
+      if (now - lastDodgeAtRef.current < Math.max(80, fleeDuration * 0.72)) {
         return;
       }
       lastDodgeAtRef.current = now;

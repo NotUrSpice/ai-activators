@@ -475,11 +475,9 @@ export default function CRTWarp({
       gl.deleteShader(vs);
       gl.deleteShader(fs);
       gl.deleteBuffer(buffer);
-      window.setTimeout(() => {
-        if (!canvas.isConnected) {
-          gl.getExtension("WEBGL_lose_context")?.loseContext();
-        }
-      }, 0);
+      if (!canvas.isConnected) {
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      }
     };
   }, [
     inView,

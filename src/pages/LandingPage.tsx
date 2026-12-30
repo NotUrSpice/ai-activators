@@ -171,6 +171,7 @@ export function LandingPage() {
   const [openFaqId, setOpenFaqId] = useState<string>(LANDING_FAQS[0].id);
   const [dodgeUnlocked, setDodgeUnlocked] = useState(false);
   const [dodgeCaught, setDodgeCaught] = useState(false);
+  const [dodgePatience, setDodgePatience] = useState(() => 20 + Math.floor(Math.random() * 6));
 
   // Custom square dropdown state
   const [openDropdown, setOpenDropdown] = useState<"department" | "semester" | null>(null);
@@ -562,11 +563,11 @@ export function LandingPage() {
                       variant: "info",
                     });
                   }
-                  if (count === 5 && !dodgeUnlocked) {
+                  if (count >= 15 && !dodgeUnlocked) {
                     setDodgeUnlocked(true);
                     notify({
                       title: "Secret Dodge Field Unlocked",
-                      description: "Try catching the signal right below the mark.",
+                      description: `Catch the signal below (${dodgePatience} dodges before it yields).`,
                       variant: "success",
                     });
                   }
@@ -601,7 +602,7 @@ export function LandingPage() {
                 returnBounce={0.1}
                 axis="both"
                 wall="clamp"
-                patience={4}
+                patience={dodgePatience}
                 onCatch={() => {
                   setDodgeCaught(true);
                   notify({
@@ -610,7 +611,10 @@ export function LandingPage() {
                     variant: "success",
                   });
                 }}
-                onReset={() => setDodgeCaught(false)}
+                onReset={() => {
+                  setDodgeCaught(false);
+                  setDodgePatience(20 + Math.floor(Math.random() * 6));
+                }}
               >
                 {({ dodges, gave, caught }) => (
                   <button

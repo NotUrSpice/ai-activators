@@ -165,6 +165,8 @@ export default function GridDistortion({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [inView, setInView] = useState(false);
   const [contextKey, setContextKey] = useState(0);
+  const [glReady, setGlReady] = useState(false);
+  const retryCountRef = useRef(0);
 
   const propsRef = useRef({
     grid,
@@ -206,14 +208,17 @@ export default function GridDistortion({
       (entries) => {
         entries.forEach((entry) => setInView(entry.isIntersecting));
       },
-      { rootMargin: "120px 0px 120px 0px" }
+      { rootMargin: "320px 0px 320px 0px" }
     );
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
   useEffect(() => {
-    if (!inView) return;
+    if (!inView) {
+      setGlReady(false);
+      return;
+    }
     const container = containerRef.current;
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
@@ -223,7 +228,18 @@ export default function GridDistortion({
       antialias: true,
       premultipliedAlpha: false,
     });
-    if (!gl) return;
+    if (!gl) {
+      setGlReady(false);
+      if (retryCountRef.current < 4) {
+        const retryTimer = window.setTimeout(() => {
+          retryCountRef.current += 1;
+          setContextKey((k) => k + 1);
+        }, 180);
+        return () => window.clearTimeout(retryTimer);
+      }
+      return;
+    }
+    retryCountRef.current = 0;
 
     const vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
     const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
@@ -281,17 +297,24 @@ export default function GridDistortion({
 
     let imageAspect = 1.6;
     let imageLoaded = false;
+    let aborted = false;
     const img = new Image();
     img.crossOrigin = "anonymous";
-    img.onload = () => {
+    const uploadTexture = () => {
+      if (aborted) return;
       imageAspect = (img.naturalWidth || 16) / Math.max(1, img.naturalHeight || 10);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, imgTex);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
       imageLoaded = true;
+      setGlReady(true);
     };
+    img.onload = uploadTexture;
     img.src = imageSrc;
+    if (img.complete && img.naturalWidth > 0) {
+      uploadTexture();
+    }
 
     // Displacement simulation buffers
     let gridSize = Math.max(4, Math.min(64, Math.round(propsRef.current.grid)));
@@ -568,11 +591,13 @@ export default function GridDistortion({
     const onContextLost = (e: Event) => {
       e.preventDefault();
       window.cancelAnimationFrame(rafId);
+      setGlReady(false);
       setContextKey((k) => k + 1);
     };
     canvas.addEventListener("webglcontextlost", onContextLost);
 
     return () => {
+      aborted = true;
       window.cancelAnimationFrame(rafId);
       ro.disconnect();
       container.removeEventListener("pointerenter", onPointerEnter);
@@ -586,11 +611,9 @@ export default function GridDistortion({
       gl.deleteProgram(program);
       gl.deleteShader(vs);
       gl.deleteShader(fs);
-      window.setTimeout(() => {
-        if (!canvas.isConnected) {
-          gl.getExtension("WEBGL_lose_context")?.loseContext();
-        }
-      }, 0);
+      if (!canvas.isConnected) {
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      }
     };
   }, [imageSrc, inView, contextKey]);
 
@@ -602,7 +625,27 @@ export default function GridDistortion({
         className
       )}
     >
-      {inView && <canvas key={contextKey} ref={canvasRef} className="block h-full w-full" />}
+      <img
+        src={imageSrc}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className={cn(
+          "pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-200",
+          fit === "contain" ? "object-contain" : "object-cover",
+          glReady ? "opacity-0" : "opacity-100"
+        )}
+      />
+      {inView && (
+        <canvas
+          key={contextKey}
+          ref={canvasRef}
+          className={cn(
+            "relative block h-full w-full transition-opacity duration-200",
+            glReady ? "opacity-100" : "opacity-0"
+          )}
+        />
+      )}
     </div>
   );
 }
