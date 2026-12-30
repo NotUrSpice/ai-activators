@@ -16,6 +16,7 @@ import {
 import { InteractiveAiLogoStage } from "@/components/common/AiActivatorsLogo";
 import { Reveal } from "@/components/common/AnimatedPrimitives";
 import { ModuleDetailDialog } from "@/components/common/ModuleDetailDialog";
+import { ApplicationCountdown } from "@/components/interactive/ApplicationCountdown";
 import CRTWarp from "@/components/interactive/CRTWarp";
 import DotGrid from "@/components/interactive/DotGrid";
 import FluxLines from "@/components/interactive/FluxLines";
@@ -1203,6 +1204,8 @@ export function LandingPage() {
                   </li>
                 ))}
               </ul>
+
+              <ApplicationCountdown />
             </div>
 
             <div
